@@ -1130,6 +1130,26 @@ small,.muted {
     padding-inline: 3px;
   }
 }
+/* englishbek-mobile-v1 */
+.shell{display:block}
+#sidebar{position:fixed;inset:auto 0 0;height:auto;padding:0 0 env(safe-area-inset-bottom);z-index:8;border:0;background:#1d1d20}
+#sidebar>.logo,.navlabel,.navicon{display:none}
+#sidebar nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+#sidebar .navlink{display:grid;place-items:center;height:56px;border-radius:0;border-top:3px solid transparent;color:#c6c5c7;padding:0 0 3px;font-size:clamp(12px,3.5vw,15px);font-weight:600}
+#sidebar .navlink[aria-current]{background:#252528;color:white;border-color:#f03739}
+#main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.coursehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.coursehead h1{margin:0;font-size:clamp(23px,6vw,32px);letter-spacing:-.7px}
+#refresh{display:flex;align-items:center;gap:7px;background:#155e48;color:white;padding:0 14px;min-height:44px;border:none;border-radius:14px;font-weight:650;font-size:14px}
+#refresh:disabled{opacity:.72}
+#refresh:disabled svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.leveltitle{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.leveltitle .badge{background:#f8cf67;color:#302813;border-radius:14px;width:46px;height:46px;display:grid;place-items:center;font-weight:800}
+.leveltitle h2,.leveltitle p{margin:0!important}
+.leveltitle p{font-size:13px}
+#toast{bottom:75px;z-index:15}
+@media(max-width:380px){.topactions .topchip:first-child{display:none}}
 </style>
 </head>
 <body>
@@ -1265,10 +1285,7 @@ function icon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 }
 
-const navigation = [
-  ['home', 'Bosh sahifa', 'home'], ['kurs', 'Darslar', 'book'], ['marra', 'Marra', 'flame'],
-  ['bozor', 'Bozor', 'market'], ['chat', 'Chat', 'chat'], ['tariflar', 'Tariflar', 'plans'],
-];
+const navigation = [['kurs','Darajalar','book'],['marra','Marra','flame'],['tariflar','Obuna','plans'],['profil','Profil','user']];
 const pageNames = { ...Object.fromEntries(navigation.map(([key, label]) => [key, label])), dars: 'Dars', qongiroq: 'Bildirishnomalar', profil: 'Profil' };
 const notices = [{ id: 'first-lessons', title: 'Englishbek ishga tushdi', body: 'Beginner darajasidagi ilk 4 ta dars, talaffuz audiosi va testlar tayyor.' }];
 
@@ -1312,14 +1329,14 @@ const passed = (lesson) => (state.scores[lesson.id] || 0) >= passMark(lesson);
 const passedCount = () => lessons.filter(passed).length;
 
 function logo(extra = '') {
-  return `<a class="logo ${extra}" href="#home"><span aria-hidden="true">e</span>Englishbek</a>`;
+  return `<a class="logo ${extra}" href="#kurs"><span aria-hidden="true">e</span>Englishbek</a>`;
 }
 
 function header(page) {
-  const active = page === 'dars' ? 'kurs' : page;
+  const active = ['home','dars'].includes(page) ? 'kurs' : page;
   $('sidebar').innerHTML = `${logo()}<nav aria-label="Asosiy menyu"><div class="navlabel">O‘quv bo‘limi</div>
     ${navigation.map(([key, label, sym]) => `<a class="navlink" href="#${key}" ${key === active ? 'aria-current="page"' : ''}><span class="navicon">${icon(sym, 18)}</span>${label}</a>`).join('')}
-    </nav><div class="sidebarfoot"><a class="navlink" href="#profil" ${page === 'profil' ? 'aria-current="page"' : ''}><span class="navicon">${icon('user', 18)}</span>Profil</a></div>`;
+    </nav>`;
   $('topbar').innerHTML = `${logo('mobilelogo')}<div class="crumb"><span>Englishbek</span><span aria-hidden="true">/</span>${pageNames[page]}</div>
     <div class="topactions"><a class="topchip" href="#marra">${icon('flame', 16)} <span>${streak()} kun</span></a>
     <a class="topchip" href="#bozor">${icon('token', 16)} <span>${state.tokens} token</span></a>
@@ -1361,18 +1378,29 @@ function home() {
       <div class="minirow"><span class="tileicon">${icon('token', 17)}</span><div><b>${state.tokens} token</b><small>Testdagi to‘g‘ri javoblardan</small></div></div></div></div></section></div>`;
 }
 
+function checkUpdate(btn){
+  btn.disabled=true;
+  btn.querySelector('span').textContent='Tekshiruv…';
+  if(location.protocol==='https:' || location.protocol==='http:'){location.reload();return;}
+  location.href='englishbek://refresh';
+}
+function updateDone(message){
+  const btn=$('refresh');
+  if(btn){btn.disabled=false;btn.querySelector('span').textContent='Yangilash'}
+  notify(message);
+}
 function course() {
   const active = [];
   const planned = [];
   for (const level of levels) {
     const available = lessons.filter((lesson) => lesson.level === level.key);
     if (available.length) {
-      active.push(`<section class="levelgroup"><h2>${level.name}</h2><p class="muted">${level.count} ta rejalashtirilgan dars · ${available.length} ta tayyor</p>${lessonRows(available)}</section>`);
+      active.push(`<section class="levelgroup"><div class="leveltitle"><span class="badge">${String(levels.indexOf(level)+1).padStart(2,"0")}</span><div><h2>${level.name}</h2><p class="muted">${available.length} ta dars tayyor · ${available.filter(passed).length} ta yakunlandi</p></div></div>${lessonRows(available)}</section>`);
     } else {
       planned.push(`<article class="card"><span class="tag">${level.count} ta dars rejalashtirilgan</span><h2>${level.name}</h2><p>${level.description}</p></article>`);
     }
   }
-  return heading('O‘quv dasturi', 'Grammatika va kundalik suhbat darslari bir-birini to‘ldiradi.')
+  return `<div class="coursehead"><h1>Darajalar</h1><button id="refresh" type="button" onclick="checkUpdate(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>Yangilash</span></button></div>`
     + active.join('') + `<section class="gridcards" aria-label="Keyingi darajalar">${planned.join('')}</section>`;
 }
 
@@ -1430,19 +1458,19 @@ function market() {
   return heading('Bozor', 'Testdan topgan tokenlaringizni olmosga almashtiring.')
     + `<div class="gridcards"><article class="card"><span class="tileicon">${icon('token')}</span><h2>${state.tokens} token</h2><p>Eng yaxshi test natijangizdagi har bir yangi to‘g‘ri javob uchun 2 token olasiz.</p></article>
     <article class="card"><span class="tileicon" aria-hidden="true">◇</span><h2>${state.gems} olmos</h2><p>10 token evaziga 1 olmos oling.</p><button class="btn" data-action="exchange" ${state.tokens < 10 ? 'disabled' : ''}>10 tokenni almashtirish</button></article>
-    <article class="card"><span class="tileicon">${icon('plans')}</span><h2>Tariflar</h2><p>Pro va Plus bo‘yicha adminga so‘rov yuboring.</p><a class="btn ghost" href="#tariflar">Tariflarni ko‘rish</a></article></div>`;
+    <article class="card"><span class="tileicon">${icon('plans')}</span><h2>Tariflar</h2><p>Bepul, Pro va Plus imkoniyatlarini solishtiring.</p><a class="btn ghost" href="#tariflar">Tariflarni ko‘rish</a></article></div>`;
 }
 
 function plans() {
-  return heading('Tariflar', 'Hozir mavjud 4 ta dars barcha uchun ochiq. Pro va Plus bo‘yicha savolingizni chat orqali yuboring.')
-    + `<div class="gridcards"><article class="card"><h2>Bepul</h2><p>Hozirgi 4 dars, lug‘at, audio va testlar.</p><a class="btn ghost" href="#kurs">Darslarga o‘tish</a></article>
-    <article class="card"><h2>Pro</h2><p>Rejada: testda to‘g‘ri javoblarga ikki baravar token.</p><a class="btn" href="#chat/pro">Pro haqida so‘rash</a></article>
-    <article class="card"><h2>Plus</h2><p>Rejada: to‘liq Beginner bosqichiga kirish.</p><a class="btn" href="#chat/plus">Plus haqida so‘rash</a></article></div>`;
+  return heading('Obuna','Hozir bepul tarifdan foydalanyapsiz.')
+    + `<div class="gridcards"><article class="card"><span class="tag">Faol</span><h2>Bepul</h2><p>${lessons.length} ta dars, lug‘at, audio va testlar.</p><a class="btn ghost" href="#kurs">Darslarga o‘tish</a></article>
+    <article class="card"><span class="tag">Tez kunda</span><h2>Pro</h2><p>Har bir to‘g‘ri javob uchun ikki baravar token.</p></article>
+    <article class="card"><span class="tag">Tez kunda</span><h2>Plus</h2><p>Beginner bosqichidagi barcha darslarga kirish.</p></article></div>`;
 }
 
 function chat() {
   return heading('Chat', 'Chat uchun Englishbek serveri kerak.')
-    + '<section class="card"><p>Admin bilan yozishish uchun loyihaning to‘liq ZIP nusxasini oling va serverni ishga tushiring.</p></section>';
+    + '<section class="card"><p>Bu sinov versiyasida admin bilan yozishish va tarifga so‘rov yuborish hozircha mavjud emas.</p></section>';
 }
 
 async function api(method = 'GET', body, endpoint = 'chat') {
@@ -1474,12 +1502,12 @@ function notifications() {
 }
 
 function profile() {
-  return heading('Profil', 'Ismingiz va o‘qish natijalaringiz shu brauzerda saqlanadi.')
-    + `<section class="card"><form id="profile-form" class="form"><label for="learner-name">Ismingiz</label><input class="field" id="learner-name" maxlength="50" placeholder="Masalan, Aziza" value="${escape(state.name)}"><button type="submit" class="btn">Saqlash</button></form></section>`;
+  return heading('Profil', 'Ismingiz va o‘qish natijalaringiz shu telefonda saqlanadi.')
+    + `<section class="card"><form id="profile-form" class="form"><label for="learner-name">Ismingiz</label><input class="field" id="learner-name" maxlength="50" placeholder="Masalan, Aziza" value="${escape(state.name)}"><button type="submit" class="btn">Saqlash</button></form><p class="muted">Englishbek · Kontent 1.1.2</p></section>`;
 }
 
 function getRoute() {
-  return (location.hash.slice(1) || 'home').split('/');
+  return (location.hash.slice(1) || 'kurs').split('/');
 }
 
 function render() {
@@ -1495,7 +1523,7 @@ function render() {
     header(page);
     $('main').innerHTML = lessonPage(lesson, tab);
   } else {
-    const safePage = Object.hasOwn(pages, page) ? page : 'home';
+    const safePage = Object.prototype.hasOwnProperty.call(pages, page) ? page : 'home';
     header(safePage);
     $('main').innerHTML = pages[safePage](id);
   }
@@ -1621,7 +1649,7 @@ window.addEventListener('storage', (event) => {
   state = load();
   const [page] = getRoute();
   if (['home', 'marra', 'bozor', 'kurs'].includes(page)) render();
-  else header(Object.hasOwn(pageNames, page) ? page : 'home');
+  else header(Object.prototype.hasOwnProperty.call(pageNames, page) ? page : 'home');
 });
 let lastActivity = Date.now();
 for (const type of ['pointerdown', 'keydown', 'scroll']) window.addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true });

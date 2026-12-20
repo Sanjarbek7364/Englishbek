@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.6.1' }
+android {
+    namespace 'uz.englishbek.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'uz.englishbek.app'
+        minSdk 23
+        targetSdk 34
+        versionCode 3
+        versionName '1.1.1'
+    }
+}
