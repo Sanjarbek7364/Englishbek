@@ -31,17 +31,27 @@ public class MainActivity extends Activity {
    }
   });
   setContentView(view);
-  cache=new File(getFilesDir(),"content-v2.html");
-  if(cache.exists())try{current=Feed.read(new FileInputStream(cache));}catch(IOException ignored){}
-  show(current);
+  cache=new File(getFilesDir(),"content-v3.html");
+  showCurrent();
  }
- private File cache;
- private String current,pending;
+ private File cache,pending;
  private boolean busy,reset,closed;
+ private void showCurrent(){
+  reset=true;
+  if(cache.exists()) {
+   new Thread(new Runnable(){public void run(){
+    try{
+     final String html=Feed.read(cache);
+     runOnUiThread(new Runnable(){public void run(){if(!closed)show(html);}});
+    }catch(IOException|OutOfMemoryError e){
+     runOnUiThread(new Runnable(){public void run(){if(!closed){cache.delete();view.loadUrl(HOME);}}});
+    }
+   }}).start();
+  } else view.loadUrl(HOME);
+ }
  private void show(String html){
   reset=true;
-  if(html==null)view.loadUrl(HOME);
-  else view.loadDataWithBaseURL(HOME,html,"text/html","UTF-8",HOME);
+  view.loadDataWithBaseURL(HOME,html,"text/html","UTF-8",HOME);
  }
  private void message(String msg){
   busy=false;
@@ -50,35 +60,35 @@ public class MainActivity extends Activity {
  private void refresh(){
   if(busy)return;
   busy=true;
-  final String prev=current;
   new Thread(new Runnable(){public void run(){
+   File tmp=null;
    try{
-    String base=prev!=null?prev:Feed.read(getAssets().open("index.html"));
-    final String next=Feed.merge(base,Feed.download());
-    final boolean same=next.equals(base);
+    tmp=File.createTempFile("course-", ".tmp",getFilesDir());
+    final File next=tmp;
+    boolean changed=Feed.download(cache.exists()?new FileInputStream(cache):getAssets().open("index.html"),next);
+    final String html=changed?Feed.read(next):null;
     runOnUiThread(new Runnable(){public void run(){
-     if(closed)return;
-     if(same){message("Yangi o‘zgarishlar yo‘q.");return;}
+     if(closed){next.delete();return;}
+     if(html==null){next.delete();message("Yangi o‘zgarishlar yo‘q.");return;}
      pending=next;
-     show(next);
+     show(html);
      view.postDelayed(new Runnable(){public void run(){
-      if(!closed && pending==next){pending=null;busy=false;show(current);toast("Yangilanish ochilmadi. Oldingi nusxa saqlandi.");}
-     }},10000);
+      if(!closed && pending==next){next.delete();pending=null;busy=false;showCurrent();toast("Yangilanish ochilmadi. Oldingi nusxa saqlandi.");}
+     }},45000);
     }});
-   }catch(Exception ex){runOnUiThread(new Runnable(){public void run(){
-    if(!closed)message("Yangilab bo‘lmadi. Internetni tekshirib, qayta urining.");
-   }});}
+   }catch(IOException|OutOfMemoryError ex){
+    if(tmp!=null)tmp.delete();
+    runOnUiThread(new Runnable(){public void run(){
+     if(!closed)message("Yangilab bo‘lmadi. Internet va bo‘sh xotirani tekshiring.");
+    }});
+   }
   }}).start();
  }
  private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
  private void accept(){
   if(pending==null)return;
-  File tmp=new File(getFilesDir(),"content.tmp");
-  try{
-   try(FileOutputStream out=new FileOutputStream(tmp)){out.write(pending.getBytes("UTF-8"));out.getFD().sync();}
-   if(!tmp.renameTo(cache))throw new IOException();
-   current=pending;toast("Englishbek yangilandi.");
-  }catch(IOException e){show(current);toast("Yangilanishni saqlab bo‘lmadi.");}
+  if(pending.renameTo(cache))toast("Englishbek yangilandi.");
+  else{pending.delete();showCurrent();toast("Yangilanishni saqlab bo‘lmadi.");}
   pending=null;busy=false;
  }
  private static final String HOME="file:///android_asset/index.html";
@@ -86,5 +96,5 @@ public class MainActivity extends Activity {
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);view.saveState(b);}
  @Override protected void onPause(){view.loadUrl("javascript:if(typeof stopAudio==='function')stopAudio()");view.onPause();super.onPause();}
  @Override protected void onResume(){super.onResume();view.onResume();}
- @Override protected void onDestroy(){closed=true;view.destroy();super.onDestroy();}
+ @Override protected void onDestroy(){closed=true;if(pending!=null)pending.delete();view.destroy();super.onDestroy();}
 }

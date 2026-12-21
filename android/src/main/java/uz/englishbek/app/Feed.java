@@ -1,30 +1,51 @@
 package uz.englishbek.app;
 import java.io.*;
 import java.net.*;
+import java.security.*;
+import java.util.Arrays;
 final class Feed {
- static String read(InputStream stream) throws IOException {
-  try(InputStream in=stream; ByteArrayOutputStream out=new ByteArrayOutputStream()){
-   byte[] buf=new byte[16384]; int n;
+ static byte[] copy(InputStream source,File target)throws IOException{
+  try(InputStream in=source;FileOutputStream out=target==null?null:new FileOutputStream(target)){
+   MessageDigest digest;
+   try{digest=MessageDigest.getInstance("SHA-256");}catch(NoSuchAlgorithmException e){throw new IOException(e);}
+   byte[] buf=new byte[65536];
+   int n;
    while((n=in.read(buf))!=-1){
-    if(out.size()+n>12582912)throw new IOException();
-    out.write(buf,0,n);
+    digest.update(buf,0,n);
+    if(out!=null)out.write(buf,0,n);
    }
-   return out.toString("UTF-8");
+   if(out!=null)out.getFD().sync();
+   return digest.digest();
   }
  }
- static String download() throws IOException {
+ static boolean download(InputStream previous,File target)throws IOException{
+  byte[] old=copy(previous,null);
   HttpURLConnection c=(HttpURLConnection)new URL("https://raw.githubusercontent.com/Sanjarbek7364/Englishbek/main/index.html?t="+System.currentTimeMillis()).openConnection();
-  try {
-   c.setConnectTimeout(9000); c.setReadTimeout(15000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);
+  try{
+   c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);
    if(c.getResponseCode()!=200)throw new IOException();
-   return read(c.getInputStream());
+   return !Arrays.equals(old,copy(c.getInputStream(),target));
   }finally{c.disconnect();}
  }
- static String merge(String local,String web)throws IOException{
-  String start="const levels = [",end="const $ = (id)";
-  int a=web.indexOf(start),b=web.indexOf(end),i=local.indexOf(start),j=local.indexOf(end);
-  if(a<0||b<=a||i<0||j<=i||!web.contains("englishbek-v1")||!web.trim().endsWith("</html>")||!web.contains("const standaloneAudio =")||!web.contains("const lessons = ["))throw new IOException();
-  if(web.contains("/* englishbek-mobile-v1 */") && web.contains("englishbek://refresh"))return web;
-  return local.substring(0,i)+web.substring(a,b)+local.substring(j);
+ static String read(File file)throws IOException{
+  // Read directly into one exact-sized array, without growing a byte buffer.
+  long size=file.length();
+  if(size>Integer.MAX_VALUE)throw new IOException();
+  char[] data=new char[(int)size];
+  int used=0;
+  try(Reader in=new InputStreamReader(new FileInputStream(file),"UTF-8")){
+   while(used<data.length){
+    int n=in.read(data,used,data.length-used);
+    if(n<0)break;
+    used+=n;
+   }
+  }
+  String web=new String(data,0,used);
+  int end=web.length();
+  while(end>0 && Character.isWhitespace(web.charAt(end-1)))end--;
+  if(!web.startsWith("</html>",end-7))throw new IOException();
+  for(String key:new String[]{"/* englishbek-mobile-v1 */","englishbek://refresh","englishbek-v1","const levels = [","const lessons = [","const standaloneAudio =","const $ = (id)"})
+   if(!web.contains(key))throw new IOException();
+  return web;
  }
 }
