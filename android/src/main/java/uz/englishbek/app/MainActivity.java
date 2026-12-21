@@ -17,8 +17,16 @@ public class MainActivity extends Activity {
   s.setAllowContentAccess(false);
   s.setAllowFileAccessFromFileURLs(false);
   s.setAllowUniversalAccessFromFileURLs(false);
-  s.setBlockNetworkLoads(true);
+  s.setBlockNetworkLoads(false);
   view.setWebViewClient(new WebViewClient(){
+   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
+    android.net.Uri uri=request.getUrl();
+    String path=uri.getPath();
+    if("https".equals(uri.getScheme()) && "kpbwourlcuwtsxawabzx.supabase.co".equals(uri.getHost())
+      && uri.getPort()==-1 && path!=null && (path.startsWith("/auth/v1/")||path.startsWith("/rest/v1/")))return null;
+    if("data".equals(uri.getScheme())||"blob".equals(uri.getScheme())||HOME.equals(uri.toString()))return null;
+    return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+   }
    @Override public boolean shouldOverrideUrlLoading(WebView w,String u){
     if(u.equals("englishbek://refresh")){refresh();return true;}
     if(u.equals("englishbek://ready")){accept();return true;}
@@ -38,18 +46,36 @@ public class MainActivity extends Activity {
  private boolean busy,reset,closed;
  private void showCurrent(){
   reset=true;
-  if(cache.exists()) {
+  {
    new Thread(new Runnable(){public void run(){
     try{
-     final String html=Feed.read(cache);
+     final String html=cache.exists()?Feed.read(cache):asset("index.html");
      runOnUiThread(new Runnable(){public void run(){if(!closed)show(html);}});
     }catch(IOException|OutOfMemoryError e){
      runOnUiThread(new Runnable(){public void run(){if(!closed){cache.delete();view.loadUrl(HOME);}}});
     }
    }}).start();
-  } else view.loadUrl(HOME);
+  }
+ }
+ private String asset(String name)throws IOException{
+  try(Reader reader=new InputStreamReader(getAssets().open(name),"UTF-8")){
+   StringBuilder result=new StringBuilder();
+   char[] buf=new char[32768];int n;
+   while((n=reader.read(buf))!=-1)result.append(buf,0,n);
+   return result.toString();
+  }
  }
  private void show(String html){
+  try{
+   int pos=html.lastIndexOf("const storageKey = 'englishbek-v1';");
+   int start=html.lastIndexOf("render();",html.lastIndexOf("})();"));
+   if(pos<0||start<=pos)throw new IOException();
+   String suffix=html.substring(pos,start).replace("const storageKey =", "let storageKey =");
+   html=html.substring(0,pos)+suffix+"\n"+asset("cloud.js")+"\n"+asset("profile.js")+"\n"+html.substring(start);
+  }catch(IOException e){
+   if(pending!=null){pending.delete();pending=null;busy=false;showCurrent();return;}
+   toast("Profilni yuklab bo‘lmadi. Oflayn rejim.");
+  }
   reset=true;
   view.loadDataWithBaseURL(HOME,html,"text/html","UTF-8",HOME);
  }

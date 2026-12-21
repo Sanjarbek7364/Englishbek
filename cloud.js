@@ -1,8 +1,8 @@
-const EB_API_KEY = 'sb_publishable_l0S-8zNyaE5EXWBH0dw-_Q_QgVN_4UZ';
+const EB_API_KEY = 'sb_publishable_2rsqJatTNA2FQ1TV2sLjTQ_Uw8rZ7SK';
 // This is a public publishable key, never a service-role key.
-const EB_URL = 'https://wtujjffrmllzdwqfzacc.supabase.co';
+const EB_URL = 'https://kpbwourlcuwtsxawabzx.supabase.co';
 window.EB = (() => {
-  const sessionKey = 'englishbek-session-v2';
+  const sessionKey = 'englishbek-session-kpbwourlcuwtsxawabzx';
   let session = null, refreshing = null;
   try { session = JSON.parse(localStorage.getItem(sessionKey)); } catch {}
   function persist(s) {
@@ -23,7 +23,11 @@ window.EB = (() => {
     if(token) headers.Authorization='Bearer '+token;
     if(body!==undefined) headers['Content-Type']='application/json';
     if(prefer) headers.Prefer=prefer;
-    const r=await fetch(EB_URL+path,{method,headers,...(body!==undefined?{body:JSON.stringify(body)}:{})});
+    const abort=new AbortController();
+    const timer=setTimeout(()=>abort.abort(),15000);
+    let r;
+    try {r=await fetch(EB_URL+path,{method,headers,signal:abort.signal,redirect:'error',...(body!==undefined?{body:JSON.stringify(body)}:{})});}
+    finally {clearTimeout(timer)}
     let data; try{data=await r.json()}catch{data=null}
     if(!r.ok) {
       let m=data?.msg || data?.message || data?.error_description || data?.error || ('HTTP '+r.status);
@@ -63,14 +67,14 @@ window.EB = (() => {
     const d=await auth('token?grant_type=password',{email,password}); persist(d);return d;
   }
   async function signout() {
-    try{ await http('/auth/v1/logout',{method:'POST',token:await token()}) }catch{}finally{persist(null)}
+    try{ await http('/auth/v1/logout?scope=local',{method:'POST',token:await token()}) }catch{}finally{persist(null)}
   }
   async function restoreCallback() {
     const p=new URLSearchParams(location.hash.slice(1));
     if(p.has('access_token')&&p.has('refresh_token')){
-      persist({access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_in:Number(p.get('expires_in'))||3600});
-      history.replaceState(null,'',location.pathname+location.search+'#home');
-      return 'Email tasdiqlandi.';
+      // Require explicit sign-in after email confirmation.
+      history.replaceState(null,'',location.pathname+location.search+'#profil');
+      return 'Email tasdiqlandi. Hisobga kiring.';
     }
     if(p.has('error_description')){
       const msg=p.get('error_description');history.replaceState(null,'',location.pathname+location.search+'#profil');return msg;
