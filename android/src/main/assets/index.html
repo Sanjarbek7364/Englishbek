@@ -1241,7 +1241,7 @@ window.englishHome=function({lessons,passed,streak,bar,esc,getState,mobile}){
     <a class="tile" href="#xatolar"><span class="glyph red">${symbol('redo')}</span>Xatolarni tuzatish</a></div>
    <a class="banner" href="#lugat"><b>Lug‘at</b><small>Tez kunda</small></a>
    <div class="pair"><a class="tile large start" href="#dars/${next.id}/${mobile?'test':'final-test'}">${symbol('play')}Test yechish<small>${next.level} · ${next.number||next.id}-dars</small></a>
-    <a class="tile large arena" href="#oktagon">${symbol('duel')}Oktagon<small>Tez kunda</small></a></div>
+    <a class="tile large arena" href="#oktagon">${symbol('duel')}Oktagon<small>So‘z mashqi</small></a></div>
    <div class="line"><b>Darsni davom ettirish</b><a href="#kurs">Darslar →</a></div>
    <a class="lessonrow" href="#dars/${next.id}"><b>${esc(next.title)}</b><span>${next.level} ›</span></a>
    ${mobile?'<button id="refresh" onclick="checkUpdate(this)"><span>Yangilash</span></button>':''}
@@ -1252,9 +1252,128 @@ window.englishHome=function({lessons,passed,streak,bar,esc,getState,mobile}){
    `<details class="card"><summary>${l.level} · ${esc(l.title)} (${l.words.length})</summary>
     ${l.words.map(([en,uz])=>`<p><b>${esc(en)}</b> — ${esc(uz)}</p>`).join('')}</details>`).join('');
  }
+ const decks=new Map();
+ for(const lesson of lessons){
+  if(!decks.has(lesson.level))decks.set(lesson.level,new Map());
+  const deck=decks.get(lesson.level);
+  for(const [english,translation] of lesson.words||[]){
+   const key=english.trim().toLowerCase();
+   if(!key||!translation)continue;
+   if(!deck.has(key))deck.set(key,{key,english,translations:new Set()});
+   deck.get(key).translations.add(translation.trim());
+  }
+ }
+ const arenaKey=level=>'englishbek-oktagon-v1:'+(window.EB?.uid()||'guest')+':'+level;
+ function results(level){
+  try{
+   const data=JSON.parse(localStorage.getItem(arenaKey(level))||'[]');
+   return new Map(data.filter(([key,status])=>decks.get(level).has(key)&&['miss','known'].includes(status)));
+  }catch{return new Map()}
+ }
+ function mix(items){
+  for(let i=items.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+ }
+ const meaning=word=>[...word.translations].join(' / ');
+ function reviewRows(){
+  const rows=[];
+  for(const [level,deck] of decks){
+   const missed=[...results(level)].filter(([,status])=>status==='miss').map(([key])=>deck.get(key));
+   if(!missed.length)continue;
+   rows.push(`<section class="card"><h2>Oktagon · ${level}</h2>
+    <a class="btn" href="#oktagon/${level}/review">Qayta ishlash · ${missed.length}</a>
+    ${missed.map(word=>`<p><b>${esc(word.english)}</b> — ${esc(meaning(word))}</p>`).join('')}</section>`);
+  }
+  return rows;
+ }
+ function oktagon(level){
+  if(!decks.has(level)){
+   return heading('oktagon')+'<p class="muted">Darajani tanlang</p><div class="levels arena-levels">'+
+    [...decks].map(([id,deck])=>{
+     const scores=results(id);
+     const missed=[...scores.values()].filter(status=>status==='miss').length;
+     return `<a class="levelcard" href="#oktagon/${id}"><b class="levelletter">${id}</b>
+      <strong>${deck.size} ta so‘z</strong><small>${scores.size} ta bajarildi · ${missed} ta xato</small>
+      ${bar(scores.size,deck.size)}</a>`;
+    }).join('')+'</div>';
+  }
+  const review=location.hash.endsWith('/review');
+  const deck=decks.get(level);
+  const scores=results(level);
+  const words=[...deck.values()];
+  const missed=[...scores].filter(([,status])=>status==='miss').map(([key])=>deck.get(key));
+  const pending=review?missed:words.filter(w=>!scores.has(w.key));
+  const back=review?'#xatolar':'#oktagon';
+  const header=`<a class="textlink" href="${back}">← ${review?'Xatolarni tuzatish':'Darajalar'}</a>
+   <div class="pagehead"><h1>Oktagon · ${level}</h1></div>`;
+  const list=`<details class="card arena-list"><summary>Barcha so‘zlar · ${deck.size}</summary>
+   ${words.map(w=>`<p><b>${esc(w.english)}</b> — ${esc(meaning(w))}</p>`).join('')}</details>`;
+  if(!pending.length){
+   return header+`<section class="card"><h2>${review?'Xatolar tuzatildi!':'Bosqich yakunlandi!'}</h2>
+    <p>${scores.size-missed.length} ta to‘g‘ri · ${missed.length} ta xato</p>
+    ${missed.length?`<a class="btn" href="#oktagon/${level}/review">Xatolarni tuzatish</a>`:
+      `<button class="btn" data-replay="${level}">Yana mashq qilish</button>`}</section>`+list;
+  }
+  const word=pending[0];
+  const distractors=new Set();
+  for(const other of mix(words.slice())){
+   if([...other.translations].some(t=>word.translations.has(t)))continue;
+   distractors.add(meaning(other));
+   if(distractors.size===3)break;
+  }
+  const options=mix([meaning(word),...distractors]);
+  return header+`<section class="card arena-quiz" data-level="${level}" data-word="${esc(word.key)}">
+   <div class="progressline"><b>${review?'Qoldi · '+missed.length:(scores.size+1)+' / '+deck.size}</b>
+    <a class="textlink" href="#xatolar">Xatolar · ${missed.length}</a></div>
+   ${bar(scores.size-missed.length,deck.size)}
+   <h2 lang="en">${esc(word.english)}</h2>
+   <div class="stack">${options.map((value,i)=>`<button class="option" data-choice="${i}">${esc(value)}</button>`).join('')}
+    <button class="btn ghost" data-choice="-1">Bilmayman</button></div>
+   <div role="status"></div>
+  </section>`+list;
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-choice],[data-replay],[data-advance]');
+  if(!button||button.disabled||!location.hash.startsWith('#oktagon/'))return;
+  const quiz=button.closest('.arena-quiz');
+  const level=button.dataset.replay||quiz.dataset.level;
+  const scores=results(level);
+  if(button.hasAttribute('data-advance')||button.dataset.replay){
+   if(button.dataset.replay){
+    localStorage.removeItem(arenaKey(level));
+    if(location.hash.endsWith('/review')){location.hash='oktagon/'+level;return}
+   }
+   document.getElementById('main').innerHTML=oktagon(level);
+   window.scrollTo(0,0);
+   return;
+  }
+  const word=decks.get(level).get(quiz.dataset.word);
+  const answer=meaning(word);
+  const correct=button.dataset.choice!=='-1'&&button.textContent===answer;
+  scores.delete(word.key);
+  scores.set(word.key,correct?'known':'miss');
+  const feedback=quiz.querySelector('[role=status]');
+  try{localStorage.setItem(arenaKey(level),JSON.stringify([...scores]))}
+  catch{feedback.textContent='Natija saqlanmadi. Qurilma xotirasini tekshiring.';return}
+  for(const option of quiz.querySelectorAll('[data-choice]')){
+   option.disabled=true;
+   if(option.textContent===answer)option.classList.add('correct');
+   else if(option===button)option.classList.add('wrong');
+  }
+  const errors=[...scores.values()].filter(status=>status==='miss').length;
+  quiz.querySelector('.progressline a').textContent='Xatolar · '+errors;
+  quiz.querySelector('.bar').outerHTML=bar(scores.size-errors,decks.get(level).size);
+  feedback.innerHTML=`<p>${correct?'To‘g‘ri!':'Xatolarga saqlandi · '+esc(answer)}</p>
+   <button class="btn" data-advance>Davom etish →</button>`;
+  feedback.querySelector('button').focus();
+ });
+
  function xatolar(){
   const state=getState();
-  const rows=[];
+  const rows=reviewRows();
   for(const lesson of lessons){
    const tests=mobile?{test:lesson.quiz}:lesson.tests;
    for(const [section,questions] of Object.entries(tests)){
@@ -1271,7 +1390,7 @@ window.englishHome=function({lessons,passed,streak,bar,esc,getState,mobile}){
  }
  const soon=id=>heading(id)+'<p>Tez kunda</p>';
  const sozlamalar=()=>heading('sozlamalar')+'<a class="lessonrow" href="#profil">Profil sozlamalari →</a>';
- return {titles,pages:{home,sozlar,xatolar,sozlamalar,lugat:()=>soon('lugat'),oktagon:()=>soon('oktagon')}};
+ return {titles,pages:{home,sozlar,xatolar,sozlamalar,lugat:()=>soon('lugat'),oktagon}};
 };
 </script>
 
@@ -1371,6 +1490,19 @@ details.card[open] p { border-top:1px solid var(--line); padding-top:10px }
   .logo.mobilelogo span { display:none }
 }
 
+
+.arena-levels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.arena-levels .levelcard {display:grid;gap:9px;padding:15px}
+.arena-levels .levelletter {display:grid;place-items:center;width:48px;height:42px;border-radius:12px;font-weight:800;font-size:20px}
+.arena-quiz,.arena-list {max-width:680px;margin-inline:auto}
+.arena-quiz h2 {text-align:center;font-size:clamp(24px,6vw,36px);margin:26px 0}
+.arena-quiz .stack {gap:10px}
+.arena-quiz .option {min-height:48px;overflow-wrap:anywhere}
+.arena-quiz .btn.wrong {background:#491f2a;color:#ffacb6;border-color:#fc526b}
+.arena-quiz [data-advance] {width:100%;scroll-margin-bottom:100px}
+.arena-quiz .bar {margin-top:12px}
+.arena-quiz [role=status] p {margin:14px 0}
+@media(min-width:700px){.arena-levels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
