@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#132a50">
+<meta name="theme-color" content="#0c0e14">
 <meta name="description" content="Englishbek — ingliz tilini o‘zbekcha darslar, testlar va audioda o‘rganing.">
 <title>Englishbek — Ingliz tili</title>
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -1138,7 +1138,7 @@ small,.muted {
 #sidebar{position:fixed;inset:auto 0 0;height:auto;padding:0 0 env(safe-area-inset-bottom);z-index:8;border:0;background:#1d1d20}
 #sidebar>.logo,.navlabel,.navicon{display:none}
 #sidebar nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
-#sidebar .navlink{display:grid;min-width:0;place-items:center;height:56px;border-radius:0;border-top:3px solid transparent;color:#c6c5c7;padding:0 0 3px;font-size:clamp(12px,3.5vw,15px);font-weight:600}
+#sidebar .navlink{display:grid;align-content:center;min-width:0;place-items:center;height:60px;border-radius:0;border-top:3px solid transparent;color:#c6c5c7;padding:0 0 3px;font-size:clamp(12px,3.5vw,15px);font-weight:600}
 #sidebar .navlink[aria-current]{background:#252528;color:white;border-color:#f03739}
 #main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .coursehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
@@ -1275,6 +1275,103 @@ window.englishHome=function({lessons,passed,streak,bar,esc,getState,mobile}){
 };
 </script>
 
+<style id="night">
+/* Shared palette for the web app and the downloadable offline course. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0e14;
+  --paper: #191c27;
+  --ink: #f5f6fc;
+  --muted: #b0b7cb;
+  --line: #333746;
+  --soft: #232737;
+  --accent: #ff7584;
+  --tint: #3c202d;
+  --action: linear-gradient(125deg,#d92240,#a60e28);
+  --radius: 18px;
+  accent-color: #ff4053;
+}
+body { background:var(--bg); color:var(--ink); min-height:100vh }
+:focus-visible { outline-color:var(--accent) }
+#sidebar, #topbar { background:#13151e; border-color:var(--line); box-shadow:none }
+.logo, .crumb, .topchip svg, .iconbutton { color:var(--ink) }
+.logo span, .avatar { background:var(--action); color:white; border-color:#4c2633 }
+.topchip, .iconbutton { background:var(--soft); color:var(--ink); border-color:var(--line) }
+.topchip:first-child, .topchip:first-child svg { background:var(--tint); color:var(--accent) }
+#sidebar .navlink { color:var(--muted) }
+#sidebar .navlink:hover, #sidebar .navlink[aria-current=page] {
+  color:var(--accent); background:#251922; border-color:#fc3a54
+}
+#sidebar .navicon { color:inherit; display:grid; place-items:center }
+#sidebar .navlink:has(.navicon) { gap:5px }
+#toast { background:#292d3d; color:white; border:1px solid #484f65 }
+#main { overflow-wrap:anywhere }
+.pagehead h1, .coursehead h1 { letter-spacing:-.035em }
+.pagehead h1::before, .coursehead h1::before {
+  content:""; display:inline-block; width:5px; height:.82em;
+  margin-right:10px; background:#ff4053; border-radius:4px
+}
+.card, .lessonrow, .levelcard, .sectionlink, .a1units summary {
+  background:var(--paper); color:var(--ink); border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:0 4px 16px #0002; min-width:0
+}
+.lessonrow:hover, .levelcard:hover, .sectionlink:hover, .a1units details[open] summary {
+  background:#222534; border-color:#61404f
+}
+#main > .card + .card { margin-top:14px }
+details.card summary { cursor:pointer; font-weight:650 }
+details.card[open] summary { color:var(--accent) }
+details.card[open] p { border-top:1px solid var(--line); padding-top:10px }
+.levelpick strong, .levelcard:nth-child(-n+2) .levelletter, .leveltitle .badge, .sectionlink .square, .a1units summary span,
+.tag, .audio, .rank-number { color:var(--accent); background:var(--tint) }
+.levelpick strong, .levelletter { flex:none; border:1px solid #ffffff0d }
+.levelpick:nth-child(n+3) strong, .levelcard:nth-child(n+3) .levelletter { background:#1b344b; color:#8bd0ff }
+.levelpick:nth-child(n+5) strong, .levelcard:nth-child(n+5) .levelletter { background:#332849; color:#cfafff }
+.levelpick small, .levelpick i, .rowarrow, .drill small, .a1body small { color:var(--muted) }
+.lessonmark, .tileicon { background:var(--soft)!important; color:#ff8795!important }
+.lessonmark.talk { background:#173b33!important; color:#81edc0!important }
+.a1hero, .sectionlink.final, .flash, .card[style*="linear-gradient"] {
+  background:radial-gradient(ellipse at top right,#6a1b33,transparent 70%),linear-gradient(115deg,#291820,#191923)!important;
+  border:1px solid #623040; color:var(--ink)
+}
+.a1hero a, .progressline strong, .textlink, .a1body summary, .error, .auth-status.error { color:var(--accent) }
+.bar, .a1hero .bar { background:#37394a }
+.bar span, .a1hero .bar span { background:linear-gradient(90deg,#d71e3c,#ff6578) }
+.card progress { accent-color:#ff4053!important }
+.btn, #refresh, .sectionlink.final .square {
+  background:var(--action); border:1px solid #f55169; color:white
+}
+.btn.ghost, .part, .route6 a, .option, .bubble, .feedback, .extract, .built, .notice {
+  background:var(--soft); color:var(--ink); border-color:#3b4054
+}
+.btn:active, .option:active, .part:active { transform:scale(.98) }
+.tabbar a[aria-current=page], .option:hover, .part:hover { border-color:var(--accent); color:var(--accent) }
+.route6 a[aria-current=page], .match-grid button.selected, .bubble.mine, .rank-row[aria-current=true] {
+  background:var(--tint); border-color:#ee445e; color:#ffb4bf
+}
+.option.correct, .match-grid button.matched, .day.active { background:#153b32; color:#91f5c7; border-color:#3ca77d }
+.option.wrong { background:#491f2a; color:#ffacb6; border-color:#fc526b }
+.option:disabled { opacity:1; -webkit-text-fill-color:currentColor }
+.a1body .audio-row summary { color:var(--ink) }
+.drill, .sort, .dict, .audio-row, .minirow { border-color:var(--line) }
+.field { color:var(--ink); background:#10131d; border-color:#41465a }
+.field::placeholder { color:#a4abc0 }
+.field:focus { border-color:var(--accent) }
+@media(max-width:800px) {
+  #sidebar .navlink { min-width:0; font-size:10px; text-align:center; line-height:1.2 }
+  #main { padding-bottom:calc(96px + env(safe-area-inset-bottom)) }
+  .route6 a { white-space:normal; font-size:clamp(11px,3.25vw,14px); display:grid; place-items:center }
+  .topactions { gap:6px }
+  .audio { border-color:#6a3643 }
+  .logo.mobilelogo { font-size:17px; gap:6px }
+}
+@media(max-width:380px) {
+  .topchip:first-child { display:none }
+  .topchip { padding-inline:6px }
+  .logo.mobilelogo span { display:none }
+}
+
+</style>
 </head>
 <body>
 <div class="shell">

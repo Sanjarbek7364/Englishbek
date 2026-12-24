@@ -9,7 +9,7 @@ public class MainActivity extends Activity {
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   view=new WebView(this);
-  view.setBackgroundColor(0xfff6f7f2);
+  view.setBackgroundColor(0xff0c0e14);
   WebSettings s=view.getSettings();
   s.setJavaScriptEnabled(true);
   s.setDomStorageEnabled(true);
