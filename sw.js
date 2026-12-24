@@ -1,5 +1,5 @@
 /* Englishbek offline assets; never cache authentication or API responses. */
-const VERSION=3;
+const VERSION=4;
 const CORE='englishbek-v'+VERSION+'-core';
 const RUNTIME='englishbek-v'+VERSION+'-runtime';
 const ASSETS=['./','./index.html','./style.css','./app.js','./cloud.js','./course.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];

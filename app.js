@@ -71,20 +71,15 @@ const btn=(href,label,cls='')=>`<a class="btn ${cls}" href="${href}">${label}</a
 const bar=(current,max)=>`<div class="bar" role="progressbar" aria-label="Bajarilgan qism" aria-valuenow="${current}" aria-valuemin="0" aria-valuemax="${max}"><span style="width:${Math.min(100,current/Math.max(1,max)*100)}%"></span></div>`;
 function logo(extra=''){return `<a class="logo ${extra}" href="#home"><span aria-hidden="true">E</span>Englishbek</a>`}
 function header(page){
+ document.body.classList.toggle('den',page==='home');
  const active=page==='dars'?'kurs':page;
  $('sidebar').innerHTML=logo()+`<nav aria-label="Asosiy menyu">${nav.map(([key,label,sym])=>`<a class="navlink" href="#${key}" ${key===active?'aria-current="page"':''}><span class="navicon">${icon(sym,18)}</span>${label}</a>`).join('')}</nav><div class="sidebarfoot"><a class="navlink" href="#profil"><span class="navicon">${icon('user')}</span>${isAccount()?'Profil':'Hisobga kirish'}</a>${admin()?'<a class="navlink" href="#admin">Admin panel</a>':''}</div>`;
  $('topbar').innerHTML=logo('mobilelogo')+`<div class="crumb"><span>Englishbek</span><span aria-hidden="true">/</span>${esc(pageNames[page]||'Bosh sahifa')}</div><div class="topactions"><a class="topchip" href="#marra">${icon('flame',16)}<span>${streak()} kun</span></a><a class="topchip" href="#bozor">${icon('token',16)}<span>${state.tokens} token</span></a><a href="#qongiroq" class="iconbutton" aria-label="Yangiliklar">${icon('bell')}${state.noticeSeen?'':'<span class="unread"></span>'}</a><a class="avatar" href="#profil" aria-label="Profil">${esc(state.name?[...state.name][0].toUpperCase():'E')}</a></div>`;
 }
 function lessonRows(items){return `<div class="lessonlist">${items.map(l=>`<a class="lessonrow" href="#dars/${l.id}"><span class="lessonmark ${passed(l)?'talk':''}">${passed(l)?'✓':String(l.number).padStart(2,'0')}</span><span class="lessonbody"><strong lang="en">${esc(l.title)}</strong><small>${esc(l.subtitle)}${passed(l)?' · Yakunlandi':''}</small></span><span class="duration">${l.minutes} daq</span><span class="rowarrow">›</span></a>`).join('')}</div>`}
 function levelCards(){return `<div class="levels">${levels.map(([id,name,uz])=>{let ls=levelLessons(id),count=ls.filter(l=>passed(l)).length;return `<a class="levelcard" href="#kurs/${id}"><div class="levelletter">${id}</div><strong>${name}</strong><small>${uz} · ${ls.length} dars</small>${bar(count,ls.length)}</a>`}).join('')}</div>`}
-function home(){
- const next=lessons.find(l=>!passed(l)),label=next?next.level:'A1';
- const completed=passedCount();
- return `<div class="welcome"><div><h1>${state.name?'Salom, '+esc(state.name)+'!':'Ingliz tilini o‘rganamiz'}</h1><p>${isAccount()?'Har kuni bir qadam oldinga.': 'Mehmon sifatida boshlang yoki hisobga kiring.'}</p></div>${isAccount()?'':btn('#profil','Kirish','ghost desktop-only')}</div>
- <section class="hero"><div class="hero-copy"><span class="hero-tag">${label} ${next?'· '+next.number+'-dars':''}</span><h2 lang="en">${esc(next?.title||'Well done!')}</h2><p>${esc(next?.goal||'Barcha tayyor darslarni yakunladingiz.')}</p><a class="btn gold" href="${next?'#dars/'+next.id:'#kurs'}">${next?'Darsni boshlash':'Takrorlash'} <span>→</span></a></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><span class="spark">✦</span><span class="spark low">✧</span><div class="flashcard one">Hello!<small>Salom!</small></div><div class="flashcard two">I’m ready.<small>Men tayyorman.</small></div></div></section>
- ${isAccount()&&!connected?'<div class="notice">Oflayn rejim. Hisob ma’lumotlari ulanishdan keyin yangilanadi.</div>':''}
- <div class="dashboard"><section><div class="sectionhead"><h2>O‘quv darajalari</h2><a class="textlink" href="#kurs">Barcha darslar →</a></div>${levelCards()}</section><section><div class="sectionhead"><h2>Natijalaringiz</h2><a class="textlink" href="#marra">Marra →</a></div><div class="card progresscard"><div class="progressline"><h3>Yakunlangan darslar</h3><strong>${completed} / ${lessons.length}</strong></div>${bar(completed,lessons.length)}<p>Yakuniy testdan kamida 80% natija oling.</p></div><div class="card"><h3>Bugungi maqsad</h3><div class="minirows"><div class="minirow"><span class="tileicon">${icon('flame',17)}</span><div><b>5 daqiqa o‘qish</b><small>${todayTime()}</small></div></div><div class="minirow"><span class="tileicon">${icon('token',17)}</span><div><b>${state.tokens} token · ${state.gems} olmos</b><small>Testlardan to‘plangan</small></div></div></div></div></section></div>`;
-}
+const dashboard=window.englishHome({lessons,passed,streak,getState:()=>state,bar,esc,mobile:false});
+Object.assign(pageNames,dashboard.titles);
 function course(level){
  if(!levels.some(l=>l[0]===level))return heading('O‘quv dasturi','A1 darajasidan C2 darajasigacha o‘zingizga mos mavzuni tanlang.')+levelCards();
  const items=levelLessons(level),info=levels.find(l=>l[0]===level);
@@ -181,7 +176,7 @@ async function loadAdmin(){
 }
 function render(){
  const [page,id,mode]=route(),l=lessons.find(x=>String(x.id)===id);
- const pages={home,kurs:course,marra,bozor:market,reyting:ranking,chat,tariflar:plans,profil:profile,qongiroq:notificationPage,admin:adminPanel};
+ const pages = {...dashboard.pages,kurs:course,marra,bozor:market,reyting:ranking,chat,tariflar:plans,profil:profile,qongiroq:notificationPage,admin:adminPanel};
  if(page==='qongiroq'){state.noticeSeen=true;save()}
  if(page==='dars'&&l){header(page);$('main').innerHTML=lessonPage(l,mode);if(mode)preloadTrack(l.id).catch(()=>{});return}
  const safe=Object.hasOwn(pages,page)?page:'home';
