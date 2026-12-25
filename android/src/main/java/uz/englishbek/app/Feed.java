@@ -18,8 +18,12 @@ final class Feed {
    return digest.digest();
   }
  }
- static boolean download(InputStream previous,File target)throws IOException{
-  byte[] old=copy(previous,null);
+ static boolean download(InputStream previous,File target,boolean bundled)throws IOException{
+  byte[] old;
+  if(bundled){
+   old=new byte[32];
+   try(DataInputStream in=new DataInputStream(previous)){in.readFully(old);}
+  }else old=copy(previous,null);
   HttpURLConnection c=(HttpURLConnection)new URL("https://raw.githubusercontent.com/Sanjarbek7364/Englishbek/main/index.html?t="+System.currentTimeMillis()).openConnection();
   try{
    c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);

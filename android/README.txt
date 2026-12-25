@@ -1,6 +1,6 @@
-Englishbek 1.4.0
-Android Studio, Gradle 8.7, JDK 17, SDK 34. Run gradle assembleDebug.
-The preview signing key is excluded. Builds signed with a different key cannot update the preview in place.
+Englishbek 1.5.2
+Android Studio, Gradle 8.7, JDK 17, SDK 34, Python 3. Run gradle assembleDebug.
+Package uz.englishbek.app.fresh. CI debug builds use a separate signing key from locally signed APKs. Never commit the signing key.
 
 Darajalar > Yangilash reads Sanjarbek7364/Englishbek main/index.html over HTTPS.
 Downloads stream to private temporary storage. The previous 12 MiB cap is removed. Full mobile HTML must fit WebView and device memory. The app checks the content markers before display and replaces the cache only after the course screen loads. Keep lesson IDs stable.

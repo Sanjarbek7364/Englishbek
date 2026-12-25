@@ -24,7 +24,10 @@ public class MainActivity extends Activity {
     String path=uri.getPath();
     if("https".equals(uri.getScheme()) && "kpbwourlcuwtsxawabzx.supabase.co".equals(uri.getHost())
       && uri.getPort()==-1 && path!=null && (path.startsWith("/auth/v1/")||path.startsWith("/rest/v1/")))return null;
-    if("data".equals(uri.getScheme())||"blob".equals(uri.getScheme())||HOME.equals(uri.toString()))return null;
+    if("data".equals(uri.getScheme())||"blob".equals(uri.getScheme())||HOME.equals(uri.toString())
+      ||"file:///android_asset/dictionary.js".equals(uri.toString())
+      ||"file:///android_asset/lessons.js".equals(uri.toString())
+      ||"file:///android_asset/banner.jpeg".equals(uri.toString())||uri.toString().matches("file:///android_asset/tracks/[0-9]+[.]mp3"))return null;
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }
    @Override public boolean shouldOverrideUrlLoading(WebView w,String u){
@@ -39,17 +42,18 @@ public class MainActivity extends Activity {
    }
   });
   setContentView(view);
-  cache=new File(getFilesDir(),"content-v3.html");
+  cache=new File(getFilesDir(),"content-v4.html");
   showCurrent();
  }
  private File cache,pending;
  private boolean busy,reset,closed;
  private void showCurrent(){
   reset=true;
+  if(!cache.exists()){view.loadUrl(HOME);return;}
   {
    new Thread(new Runnable(){public void run(){
     try{
-     final String html=cache.exists()?Feed.read(cache):asset("index.html");
+     final String html=Feed.read(cache);
      runOnUiThread(new Runnable(){public void run(){if(!closed)show(html);}});
     }catch(IOException|OutOfMemoryError e){
      runOnUiThread(new Runnable(){public void run(){if(!closed){cache.delete();view.loadUrl(HOME);}}});
@@ -91,7 +95,8 @@ public class MainActivity extends Activity {
    try{
     tmp=File.createTempFile("course-", ".tmp",getFilesDir());
     final File next=tmp;
-    boolean changed=Feed.download(cache.exists()?new FileInputStream(cache):getAssets().open("index.html"),next);
+    boolean bundled=!cache.exists();
+    boolean changed=Feed.download(!bundled?new FileInputStream(cache):getAssets().open("baseline.bin"),next,bundled);
     final String html=changed?Feed.read(next):null;
     runOnUiThread(new Runnable(){public void run(){
      if(closed){next.delete();return;}

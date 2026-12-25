@@ -3,12 +3,21 @@ repositories { google(); mavenCentral() }
 android {
     namespace 'uz.englishbek.app'
     compileSdk 34
-    buildTypes { debug { applicationIdSuffix ".preview"; versionNameSuffix "-preview" } }
     defaultConfig {
-        applicationId 'uz.englishbek.app'
+        applicationId "uz.englishbek.app.fresh"
         minSdk 23
         targetSdk 34
-        versionCode 6
-        versionName '1.5.0'
+        versionCode 8
+        versionName '1.5.2'
     }
 }
+
+def courseAssets = file("$buildDir/generated/courseAssets")
+android.sourceSets.main.assets.setSrcDirs([courseAssets])
+tasks.register('packageCourse', Exec) {
+    inputs.dir('src/main/assets')
+    inputs.file('package_course.py')
+    outputs.dir(courseAssets)
+    commandLine 'python3', 'package_course.py', courseAssets.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn 'packageCourse' }
