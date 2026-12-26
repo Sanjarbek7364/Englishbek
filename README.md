@@ -1,4 +1,12 @@
-# Englishbek 2.0
+# Englishbek 1.6.0
+
+## Multilevel imtihon
+Darajalar → Multilevel imtihon. 35 ta Listening, 35 ta Reading, 3 ta Writing va 8 ta Speaking topshirig‘i; taymer, ovoz yozib qayta eshitish va taxminiy B1/B2/C1 natijalar. Imtihon javoblari va yozuvlari qurilmada saqlanadi. Writing va Speaking baholari mustaqil mezonlar asosida belgilanadi.
+
+- Android: `cd android && gradle assembleDebug`. Yangi native imkoniyatlar uchun 1.6.0 APK talab etiladi.
+- Windows: `python3 windows/package_windows.py`. ZIP faylni chiqaring va Englishbek.html faylini Chrome yoki Edge orqali oching.
+- Brauzerda imtihon: [Multilevel](https://sanjarbek7364.github.io/Englishbek/exam/index.html).
+
 
 Ingliz tili uchun mustaqil, mobilga mos PWA. Deutschbek'ning yetti bosqichli dars modeli, Marra, token, olmos, chat va reyting tajribasidan foydalanadi; eski Englishbek darslari va audiosi saqlangan.
 

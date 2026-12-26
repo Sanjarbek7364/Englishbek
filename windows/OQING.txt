@@ -1,0 +1,11 @@
+Englishbek 1.6.0 • Windows
+
+1. ZIP arxivini to‘liq chiqaring. Ichidagi fayllar birga turishi kerak.
+2. Englishbek.html faylini Chrome yoki Edge orqali oching.
+3. Darajalar → Multilevel imtihon → To‘liq sinovni boshlash.
+4. Speaking uchun mikrofonga ruxsat bering. Oddiy brauzer oynasidan foydalaning.
+
+Darslar va imtihon oflayn ishlaydi. Profilni ulash uchun internet kerak.
+Imtihon javoblari va yozuvlari faqat shu brauzerda saqlanadi. Papkani ko‘chirish, brauzer ma’lumotlarini tozalash yoki boshqa profilga o‘tish natijalarga kirishni cheklashi mumkin.
+Yangi sinov boshlanganda avvalgi ovoz va javoblar o‘chiriladi. Sinov natijalari taxminiy.
+Windows nusxasida Yangilash sahifani qayta ochadi. Yangi versiya uchun yangi to‘plam kerak bo‘ladi.

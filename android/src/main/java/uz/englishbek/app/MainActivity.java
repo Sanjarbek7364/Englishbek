@@ -1,5 +1,6 @@
 package uz.englishbek.app;
 import android.app.Activity;
+import android.content.Intent;
 import java.io.*;
 import android.widget.Toast;
 import android.os.Bundle;
@@ -31,6 +32,7 @@ public class MainActivity extends Activity {
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }
    @Override public boolean shouldOverrideUrlLoading(WebView w,String u){
+    if(u.equals("englishbek://exam")){startActivity(new Intent(MainActivity.this,ExamActivity.class));return true;}
     if(u.equals("englishbek://refresh")){refresh();return true;}
     if(u.equals("englishbek://ready")){accept();return true;}
     return !u.equals(HOME) && !u.startsWith(HOME+"#");
@@ -75,7 +77,7 @@ public class MainActivity extends Activity {
    int start=html.lastIndexOf("render();",html.lastIndexOf("})();"));
    if(pos<0||start<=pos)throw new IOException();
    String suffix=html.substring(pos,start).replace("const storageKey =", "let storageKey =");
-   html=html.substring(0,pos)+suffix+"\n"+asset("cloud.js")+"\n"+asset("profile.js")+"\n"+html.substring(start);
+   html=html.substring(0,pos)+suffix+"\n"+asset("cloud.js")+"\n"+asset("profile.js")+"\n"+asset("entry.js")+"\n"+html.substring(start);
   }catch(IOException e){
    if(pending!=null){pending.delete();pending=null;busy=false;showCurrent();return;}
    toast("Profilni yuklab bo‘lmadi. Oflayn rejim.");

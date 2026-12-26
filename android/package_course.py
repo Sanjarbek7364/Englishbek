@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import shutil
 
 source = Path(__file__).parent / 'src/main/assets'
 out = Path(sys.argv[1])
@@ -25,7 +26,7 @@ for i, (key, value) in enumerate(json.loads(payload).items()):
     tracks[key] = f'file:///android_asset/tracks/{i}.mp3'
 pos = page.rindex('render();', 0, page.rindex('})();'))
 scripts = []
-for name in ['cloud.js', 'profile.js']:
+for name in ['cloud.js', 'profile.js', 'entry.js']:
     data = (source / name).read_bytes()
     (out / name).write_bytes(data)
     scripts.append(data.decode())
@@ -85,3 +86,6 @@ if img:
     (out/name).write_bytes(base64.b64decode(img[2]))
     html=html.replace(img[0],img[0].split('url(')[0]+'url(./'+name+')')
 entry.write_text(html)
+
+# Copy the shared offline exam, including its questions and original narration.
+shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)

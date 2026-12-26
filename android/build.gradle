@@ -7,8 +7,8 @@ android {
         applicationId "uz.englishbek.app.fresh"
         minSdk 23
         targetSdk 34
-        versionCode 8
-        versionName '1.5.2'
+        versionCode 9
+        versionName '1.6.0'
     }
 }
 
@@ -16,6 +16,7 @@ def courseAssets = file("$buildDir/generated/courseAssets")
 android.sourceSets.main.assets.setSrcDirs([courseAssets])
 tasks.register('packageCourse', Exec) {
     inputs.dir('src/main/assets')
+    inputs.dir('../exam')
     inputs.file('package_course.py')
     outputs.dir(courseAssets)
     commandLine 'python3', 'package_course.py', courseAssets.absolutePath

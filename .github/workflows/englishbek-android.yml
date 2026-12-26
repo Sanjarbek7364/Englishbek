@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/englishbek-android.yml']
+    paths: ['android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,13 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-1.5.2-debug
+          name: Englishbek-1.6.0-debug
           path: android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Package Windows version
+        run: python3 windows/package_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Englishbek-Windows-1.6.0
+          path: windows/dist/Englishbek-Windows-1.6.0.zip
           if-no-files-found: error
