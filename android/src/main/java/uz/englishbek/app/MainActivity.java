@@ -1,5 +1,6 @@
 package uz.englishbek.app;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import java.io.*;
 import android.widget.Toast;
@@ -33,7 +34,7 @@ public class MainActivity extends Activity {
    }
    @Override public boolean shouldOverrideUrlLoading(WebView w,String u){
     if(u.equals("englishbek://exam")){startActivity(new Intent(MainActivity.this,ExamActivity.class));return true;}
-    if(u.equals("englishbek://refresh")){refresh();return true;}
+    if(u.equals("englishbek://refresh")){checkUpdate();return true;}
     if(u.equals("englishbek://ready")){accept();return true;}
     return !u.equals(HOME) && !u.startsWith(HOME+"#");
    }
@@ -89,7 +90,44 @@ public class MainActivity extends Activity {
   busy=false;
   view.loadUrl("javascript:if(typeof updateDone==='function')updateDone('"+msg+"')");
  }
- private void refresh(){
+ private void checkUpdate(){
+  if(busy)return;
+  busy=true;
+  new Thread(()->{
+   ApkUpdate.Release update=null;
+   boolean failed=false;
+   try{update=ApkUpdate.check(MainActivity.this);}catch(Exception e){failed=true;}
+   final ApkUpdate.Release release=update;
+   final boolean versionFailed=failed;
+   runOnUiThread(()->{
+    if(closed)return;
+    busy=false;
+    if(release==null){
+     refresh(versionFailed?"APK versiyasi tekshirilmadi. Darslar yangilanishini tekshirdim.":"Ilova va darslar yangilangan.");
+     return;
+    }
+    message("Yangi APK mavjud.");
+    new AlertDialog.Builder(this).setTitle("Englishbek "+release.name)
+     .setMessage("Yangi ilova versiyasi mavjud. Yuklash va o‘rnatishni boshlaysizmi?")
+     .setNegativeButton("Keyinroq",(d,w)->refresh("Darslar yangilangan."))
+     .setPositiveButton("Yangilash",(d,w)->downloadApk(release)).show();
+   });
+  }).start();
+ }
+ private void downloadApk(ApkUpdate.Release release){
+  if(busy)return;
+  busy=true;
+  toast("Yangi APK yuklanmoqda...");
+  new Thread(()->{
+   try{
+    ApkUpdate.download(this,release);
+    runOnUiThread(()->{if(!closed){message("APK tayyor.");ApkUpdate.install(this);}});
+   }catch(Exception e){
+    runOnUiThread(()->{if(!closed){message("APK yuklanmadi yoki imzosi mos emas.");toast("Yangilanishni o‘rnatib bo‘lmadi. Qayta urinib ko‘ring.");}});
+   }
+  }).start();
+ }
+ private void refresh(String currentMessage){
   if(busy)return;
   busy=true;
   new Thread(new Runnable(){public void run(){
@@ -102,7 +140,7 @@ public class MainActivity extends Activity {
     final String html=changed?Feed.read(next):null;
     runOnUiThread(new Runnable(){public void run(){
      if(closed){next.delete();return;}
-     if(html==null){next.delete();message("Yangi o‘zgarishlar yo‘q.");return;}
+     if(html==null){next.delete();message(currentMessage);return;}
      pending=next;
      show(html);
      view.postDelayed(new Runnable(){public void run(){

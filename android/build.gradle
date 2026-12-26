@@ -4,11 +4,11 @@ android {
     namespace 'uz.englishbek.app'
     compileSdk 34
     defaultConfig {
-        applicationId "uz.englishbek.app.fresh"
+        applicationId (project.findProperty("englishbekApplicationId") ?: "uz.englishbek.app.fresh")
         minSdk 23
         targetSdk 34
-        versionCode 9
-        versionName '1.6.0'
+        versionCode 10
+        versionName '1.6.1'
     }
 }
 
