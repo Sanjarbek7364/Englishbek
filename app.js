@@ -271,7 +271,7 @@ $('main').addEventListener('click',async e=>{
  if(mode==='match'){
   if(action==='match-reset')matchState=null;
   else if(b.dataset.matchLeft!==undefined)matchState.selected=Number(b.dataset.matchLeft);
-  else if(b.dataset.matchRight!==undefined&&matchState.selected!==null){const n=Number(b.dataset.matchRight);if(n===matchState.selected){matchState.matched.push(n);matchState.selected=null;if(matchState.matched.length===l.words.length)notify('Ajoyib! Barcha so‘zlar topildi.')}else notify('Yana urinib ko‘ring.')}
+  else if(b.dataset.matchRight!==undefined&&matchState.selected!==null){const n=Number(b.dataset.matchRight);window.coach.word(l.words[matchState.selected][0],l.words[matchState.selected][1],n===matchState.selected);if(n===matchState.selected){matchState.matched.push(n);matchState.selected=null;if(matchState.matched.length===l.words.length)notify('Ajoyib! Barcha so‘zlar topildi.')}else notify('Yana urinib ko‘ring.')}
   updateLesson(l,mode);return;
  }
  if(!mode?.endsWith('-test'))return;const section=mode.split('-')[0],qs=l.tests[section];if(!qs)return;

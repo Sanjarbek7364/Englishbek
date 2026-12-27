@@ -20,5 +20,5 @@ await click('recover');await click('close');
 await go('dars/1/audio');console.log((await p.locator('main').innerText()).slice(0,150));
 await click('voice');await click('mic');await p.waitForTimeout(600);await click('mic');await p.waitForTimeout(250);assert(await p.locator('dialog audio').isVisible());await click('close');
 await go('dars/1/test');for(let i of [0,1,0,0,2]){await p.locator('[data-answer="'+i+'"]').first().click();await p.locator('[data-action=next]').click()}
-await go('home');console.log(await p.locator('#coachHome').innerText());await go('kurs');assert(await p.locator('#mockEntry').count());assert(!errs.length);console.log('PASS')
+await go('home');assert((await p.locator('#coachHome').innerText()).includes('Dars · 1/1'));await go('kurs');assert(await p.locator('#mockEntry').count());assert(!errs.length);console.log('PASS')
 }finally{await browser.close()}})()

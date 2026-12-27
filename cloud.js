@@ -161,6 +161,7 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
  html.ebNight .option.correct{background:#135842!important}html.ebNight .option.wrong{background:#783636!important}
  `;
  document.head.append(style);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&modal.open)modal.close()});
  const night=()=>document.documentElement.classList.toggle('ebNight',localStorage.getItem('eb-night')==='yes');
  night();
  const modal=document.createElement('dialog'); modal.className='coach';document.body.append(modal);
@@ -218,8 +219,8 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
  async function practice(review){
   const id=key();await loadCourse();if(key()!==id)return;
   const v=read(),l=lesson(),all=course.filter(x=>x.level===l.level).flatMap(x=>x.words||[]).filter(x=>typeof x[1]==='string');
-  const pool=[...(l.words||[]),...all];
-  const item=review?due(v)[0]:pool.find(x=>!v.words.includes(x[0]));
+  const pool=[...(l.words||[]),...all,...course.flatMap(x=>x.words||[])];
+  const item=review?due(v)[0]:pool.find(x=>!v.words.includes(x[0])&&!v.review.some(r=>r.en===x[0]));
   if(!item||(!review&&v.words.length>=10)){
    const first=v.review.map(x=>x.due).sort()[0];
    open(review?'Takrorlash':'Kunlik so‘zlar','<p>'+(review?(first?'Keyingi takrorlash · '+first:'Hozircha xatolar yo‘q.'):'Bugungi mashq tugadi!')+'</p>');return
@@ -267,6 +268,11 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
   }
  },20000);
  document.addEventListener('click',async e=>{
+  const pick=e.target.closest('[data-pick]');
+  if(pick&&location.hash.endsWith('/lugat')){
+    const box=pick.closest('.drill'),answer=box?.querySelector('[data-pick="'+box.dataset.key+'"]');
+    if(answer)word(box.querySelector('h3').textContent,answer.textContent,pick===answer)
+  }
   const b=e.target.closest('[data-coach]');if(!b)return;
   const a=b.dataset.coach;
   try{
