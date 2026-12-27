@@ -174,8 +174,8 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
  const message=t=>{if(modal.open)modal.querySelector('[role=status]').textContent=t;else toast(t)};
  function paint(){
   const page=location.hash.slice(1).split('/')[0]||'home';
-  main.querySelectorAll('.audio-row button[data-english]').forEach(b=>{
-   if(!b.parentNode.querySelector('[data-coach]'))b.parentNode.insertAdjacentHTML('beforeend',btn('voice','Yozish'))
+  main.querySelectorAll('button[data-english][data-track]').forEach(b=>{
+   if(!b.dataset.recordReady){b.dataset.recordReady='1';b.insertAdjacentHTML('afterend',btn('voice','Yozish'))}
   });
   if(!['home','profil','sozlamalar','xatolar'].includes(page)||!main.children.length||main.querySelector('#coachHome'))return;
   const v=read(),l=lesson(),count=Math.min(10,v.words.length),pct=Math.round((Number(v.lesson)+count/10+Number(v.listen))*100/3);
@@ -232,7 +232,7 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
   })
  }
  function voice(b){
-  const original=b.parentElement.querySelector('[data-english]');
+  const original=b.previousElementSibling;
   open('Talaffuz','<p>'+esc(original.dataset.english)+'</p>'+btn('original','Asl audio')+btn('mic','Ovozimni yozish')+'<audio controls hidden></audio><small>20 soniyagacha. Yozuv oynani yopganda o‘chadi.</small>');
   const out=modal.querySelector('audio'),mic=modal.querySelector('[data-coach=mic]'),src=modal.querySelector('[data-coach=original]');
   let recorder,stream,url,tid,dead=false;
