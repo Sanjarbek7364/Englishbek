@@ -10,3 +10,5 @@ function examEntry(){
 }
 new MutationObserver(examEntry).observe(document.getElementById('main'),{childList:true})
 examEntry()
+
+window.coach=englishCoach({course:lessons,loadCourse:()=>loadSection('lessons'),passedLesson:passed,mobile:true,toast:notify});

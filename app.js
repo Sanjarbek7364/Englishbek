@@ -48,13 +48,13 @@ function readState(id){
  }catch{}
  return empty();
 }
-state=readState(owner);
+state=readState(owner);if(owner==='guest'){state.tokens=0;state.gems=0;state.plan='free'}
 function save(){try{localStorage.setItem(keyFor(owner),JSON.stringify(state))}catch{}}
-function switchOwner(id){owner=id||'guest';state=readState(owner);studyPending=0;chatRecipient=null}
+function switchOwner(id){owner=id||'guest';state=readState(owner);if(owner==='guest'){state.tokens=0;state.gems=0;state.plan='free'}studyPending=0;chatRecipient=null}
 function notify(message){$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',4500)}
 function route(){return (location.hash.slice(1)||'home').split('/')}
 function dayKey(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
-function streak(){let d=new Date();if((state.days[dayKey(d)]||0)<300)d.setUTCDate(d.getUTCDate()-1);let n=0;while((state.days[dayKey(d)]||0)>=300){n++;d.setUTCDate(d.getUTCDate()-1)}return n}
+function streak(){return isAccount()?state.serverStreak||0:0}
 function todayTime(){const sec=state.days[dayKey()]||0;return Math.floor(sec/60)+' daq '+(sec%60)+' son'}
 const scoreKey=(l,section)=>l.id+':'+section;
 const passMark=(l,section='final')=>Math.ceil(l.tests[section].length*.8);
@@ -154,7 +154,7 @@ function accountForm(){
 function ranking(){return heading('Reyting','Englishbek o‘quvchilarining tokenlari bo‘yicha natijalari.')+(isAccount()?'<section class="card" id="ranking-list"><p class="muted">Yuklanmoqda…</p></section>':`<section class="card"><p>Reytingni ko‘rish uchun hisobga kiring.</p><div class="actions">${btn('#profil','Kirish')}</div></section>`)}
 async function loadRanking(){
  const dest=$('ranking-list');if(!dest||!isAccount())return;
- try{const rows=await EB.ranking();if(dest!==$('ranking-list'))return;dest.innerHTML=rows.length?rows.map((r,i)=>`<div class="rank-row" aria-current="${r.user_id===owner}"><div class="rank-number">${i+1}</div><div><b>${esc(r.display_name)}</b><small>${r.streak} kun marra · ${Math.floor(r.total_seconds/60)} daq</small></div><b>${r.tokens} token</b></div>`).join(''):'<p>Hozircha o‘quvchilar yo‘q.</p>'}catch(e){if(dest===$('ranking-list'))dest.textContent='Reytingga ulanib bo‘lmadi: '+e.message}
+ try{const rows=await EB.ranking();if(dest!==$('ranking-list'))return;dest.innerHTML=rows.length?rows.map((r,i)=>`<div class="rank-row" aria-current="${r.is_self}"><div class="rank-number">${i+1}</div><div><b>${esc(r.display_name)}</b><small>${r.streak} kun marra · ${Math.floor(r.total_seconds/60)} daq</small></div><b>${r.tokens} token</b></div>`).join(''):'<p>Hozircha o‘quvchilar yo‘q.</p>'}catch(e){if(dest===$('ranking-list'))dest.textContent='Reytingga ulanib bo‘lmadi: '+e.message}
 }
 function chat(kind){
  if(!isAccount())return heading('Chat','Administratorga xabar yuboring.')+`<section class="card"><p>Chatdan foydalanish uchun hisobga kiring.</p><div class="actions">${btn('#profil','Kirish')}</div></section>`;
@@ -196,7 +196,7 @@ function preloadTrack(id){
 function stopAudio(){audioEpoch++;audioPlayer?.pause();audioPlayer=null;window.speechSynthesis?.cancel()}
 async function playAudio(b){
  stopAudio();const epoch=audioEpoch;
- try{await preloadTrack(Number(b.dataset.track.split('-')[0]));if(epoch!==audioEpoch)return;const audio=window.EB_AUDIO[b.dataset.track];if(!audio)throw new Error('Audio yo‘q');const player=new Audio(audio);audioPlayer=player;await player.play();return}
+ try{await preloadTrack(Number(b.dataset.track.split('-')[0]));if(epoch!==audioEpoch)return;const audio=window.EB_AUDIO[b.dataset.track];if(!audio)throw new Error('Audio yo‘q');const player=new Audio(audio);audioPlayer=player;player.onended=()=>window.coach.listen();await player.play();return}
  catch{
    if(epoch!==audioEpoch)return;
    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){notify('Audio yuklanmadi. Internetga ulanib qayta bosing.');return}
@@ -218,11 +218,12 @@ async function syncAccount(name=null){
   const profile=await EB.rpc('eb_init',{p_name:name});
   const [scores,days]=await Promise.all([EB.getProgress(),EB.getDays()]);
   if(owner!==uid||EB.uid()!==uid)return false;
-  state.name=profile.display_name;state.plan=profile.plan;state.tokens=profile.tokens;state.gems=profile.gems;state.total_seconds=profile.total_seconds;
+  state.name=profile.display_name;state.plan=profile.plan;state.serverStreak=profile.streak;state.tokens=profile.tokens;state.gems=profile.gems;state.total_seconds=profile.total_seconds;
   state.scores=Object.fromEntries(scores.map(r=>[r.lesson_id+':'+r.section,r.best_score]));state.days=Object.fromEntries(days.map(d=>[d.day,d.seconds]));connected=true;save();return true;
  }catch(e){connected=false;if(!EB.hasSession()){switchOwner('guest')}throw e}
 }
 function applyResult(l,section,q,score,reward,tokens){
+ if(section==='final'&&score>=passMark(l,section))window.coach.complete();
  q.done=true;q.score=score;q.reward=reward;state.tokens=tokens;state.scores[scoreKey(l,section)]=Math.max(state.scores[scoreKey(l,section)]||0,score);save();
 }
 async function finishQuiz(l,section,q){
@@ -236,8 +237,8 @@ async function finishQuiz(l,section,q){
    connected=true;applyResult(l,section,q,r.score,r.reward,r.tokens);
   }else{
    const score=l.tests[section].filter((item,i)=>item[2]===q.answers[i]).length;
-   let earn=score*points(section)-(l.tests[section].length-score);earn=Math.max(-state.tokens,earn);
-   applyResult(l,section,q,score,earn,state.tokens+earn);
+   const earn=0;
+   applyResult(l,section,q,score,earn,state.tokens);
   }
   header('dars');notify('Natija saqlandi.');
  }catch(e){connected=false;notify('Natija saqlanmadi. Javoblar saqlandi; qayta urinib ko‘ring. '+e.message)}
@@ -254,7 +255,7 @@ $('main').addEventListener('click',async e=>{
   if(busy||state.tokens<10)return;busy=true;b.disabled=true;const who=owner;
   try{
    if(isAccount()){const r=await EB.rpc('eb_exchange');if(who!==owner)return;state.tokens=r.tokens;state.gems=r.gems;connected=true;}
-   else{state.tokens-=10;state.gems++}
+   else{return notify('Hisobga kiring.')}
    save();notify('1 olmos qo‘shildi.');
   }catch(e){notify('Almashtirilmadi: '+e.message)}
   finally{busy=false;render()}return;
@@ -303,7 +304,7 @@ $('main').addEventListener('submit',async e=>{
  }
 });
 window.addEventListener('hashchange',()=>{stopAudio();flashIndex=0;flipped=false;matchState=null;render();window.scrollTo(0,0)});
-window.addEventListener('storage',e=>{if(e.key===keyFor(owner)&&!isAccount()){state=readState(owner);header(route()[0]);if(['home','kurs','marra','bozor'].includes(route()[0]))render()}});
+window.addEventListener('storage',e=>{if(e.key===keyFor(owner)&&!isAccount()){state=readState(owner);if(owner==='guest'){state.tokens=0;state.gems=0;state.plan='free'}header(route()[0]);if(['home','kurs','marra','bozor'].includes(route()[0]))render()}});
 let lastActivity=Date.now(),savingStudy=false;
 for(const t of ['pointerdown','scroll','keydown'])window.addEventListener(t,()=>lastActivity=Date.now(),{passive:true});
 setInterval(async()=>{
@@ -314,7 +315,7 @@ setInterval(async()=>{
    studyPending+=5;
    if(studyPending>=30&&!savingStudy){
     savingStudy=true;const who=owner;
-    try{const r=await EB.rpc('eb_study',{p_seconds:Math.min(studyPending,30)});if(owner!==who)return;state.days[r.day]=r.seconds;state.total_seconds=r.total_seconds;studyPending=0;connected=true;save();if(previous<300&&r.seconds>=300){header('dars');notify('Bugungi 5 daqiqalik maqsad bajarildi!')}}
+    try{const r=await EB.rpc('eb_study',{p_seconds:Math.min(studyPending,30)});if(owner!==who)return;state.serverStreak=r.streak;state.days[r.day]=r.seconds;state.total_seconds=r.total_seconds;studyPending=0;connected=true;save();if(previous<300&&r.seconds>=300){header('dars');notify('Bugungi 5 daqiqalik maqsad bajarildi!')}}
     catch{studyPending=Math.min(studyPending,30);connected=false}finally{savingStudy=false}
    }
  }else{state.days[today]=previous+5;state.total_seconds+=5;save();if(previous<300&&state.days[today]>=300){header('dars');notify('Bugungi 5 daqiqalik maqsad bajarildi!')}}
@@ -322,6 +323,7 @@ setInterval(async()=>{
 setInterval(()=>{if(!document.hidden&&['chat','admin'].includes(route()[0])&&!busy)refreshChat()},12000);
 window.addEventListener('online',()=>{if(isAccount())syncAccount().then(()=>header(route()[0])).catch(()=>{})});
 (async()=>{
+ window.coach=englishCoach({course:lessons,loadCourse:async()=>{},passedLesson:passed,mobile:false,toast:notify});
  const msg=await EB.restoreCallback();if(owner!==EB.uid()&&EB.uid())switchOwner(EB.uid());render();if(msg)notify(msg);
  if(EB.hasSession()){try{await syncAccount();render()}catch(e){header(route()[0]);notify('Hisobga ulanib bo‘lmadi: '+e.message)}}
 })();

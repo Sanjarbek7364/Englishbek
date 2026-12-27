@@ -7,6 +7,17 @@ import android.widget.Toast;
 import android.os.Bundle;
 import android.webkit.*;
 public class MainActivity extends Activity {
+ private PermissionRequest mic;
+ private void grantMic(){
+  if(mic==null)return;
+  if(checkSelfPermission("android.permission.RECORD_AUDIO")==0)mic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+  else mic.deny();
+  mic=null;
+ }
+ @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants){
+  super.onRequestPermissionsResult(code,names,grants);
+  if(code==88)grantMic();
+ }
  private WebView view;
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
@@ -43,6 +54,17 @@ public class MainActivity extends Activity {
      w.loadUrl("javascript:if(document.getElementById('refresh')&&document.querySelector('.lessonrow')&&typeof updateDone==='function')location.href='englishbek://ready'");
     if(reset && HOME.equals(url)){w.clearHistory();reset=false;}
    }
+  });
+  view.addJavascriptInterface(new Reminder.Bridge(this),"StudyReminder");
+  view.setWebChromeClient(new WebChromeClient(){
+   @Override public void onPermissionRequest(PermissionRequest r){
+    if(!"file".equals(r.getOrigin().getScheme())||view.getUrl()==null||!view.getUrl().split("#")[0].equals(HOME)||mic!=null||
+       !java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)){r.deny();return;}
+    mic=r;
+    if(checkSelfPermission("android.permission.RECORD_AUDIO")==0)grantMic();
+    else requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},88);
+   }
+   @Override public void onPermissionRequestCanceled(PermissionRequest r){if(mic==r)mic=null;}
   });
   setContentView(view);
   cache=new File(getFilesDir(),"content-v4.html");

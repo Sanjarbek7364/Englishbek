@@ -9,6 +9,7 @@
    storageKey=owner?guest+':'+owner:guest;
    state={...defaults,scores:{},days:{},b1Expanded:true};
    state=load();quiz=null;
+   if(!owner){if((state.tokens||state.gems)&&!state.legacyWallet)state.legacyWallet={tokens:state.tokens,gems:state.gems};state.tokens=0;state.gems=0;state.plan='free';state.serverStreak=0}
    status=owner?'Ulanmoqda…':'Mehmon · shu telefonda';
  }
  selectAccount();
@@ -16,7 +17,7 @@
    status=msg;
    if($('sync-state'))$('sync-state').textContent=msg;
  }
- const body=()=>({display_name:state.name||'',level:state.level||null,scores:state.scores,days:state.days,tokens:state.tokens,gems:state.gems});
+ const body=()=>({display_name:state.name||'',level:state.level||null,scores:state.scores,days:state.days});
  save=function(){
    if(!owner)return localSave();
    state.pending=true;localSave();
@@ -28,6 +29,18 @@
    syncing=true;
    const id=owner;
    try{
+     const wallet=await client.rpc('eb_init',{p_name:state.edited?state.name:null});
+     if(owner!==id||client.uid()!==id)return;
+     Object.assign(state,{tokens:wallet.tokens,gems:wallet.gems,serverStreak:wallet.streak,plan:wallet.plan});
+     for(const [l,q] of Object.entries(state.outbox||{})){
+       if(client.uid()!==id)return;
+       const r=await client.rpc('eb_mobile',{l:Number(l),a:q.a});
+       if(owner!==id)return;
+       state.tokens=r.tokens;
+       if(JSON.stringify(state.outbox[l])===JSON.stringify(q))delete state.outbox[l];
+       if(quiz?.done&&quiz.id===Number(l)){quiz.reward=r.reward;if(r.reward)notify('+'+r.reward+' token')}
+       localSave();
+     }
      const path=table+'?user_id=eq.'+encodeURIComponent(id);
      const [remote]=await client.api(path);
      if(owner!==id||id!==client.uid())return;
@@ -48,9 +61,6 @@
          }
          if(!state.edited)state.name=remote.display_name;
          if(!state.edited)state.level=remote.level;
-         // Use the larger total without counting the same rewards twice.
-         const total=Math.max(state.tokens+10*state.gems,remote.tokens+10*remote.gems);
-         state.gems=Math.max(state.gems,remote.gems);state.tokens=total-10*state.gems;
        }
        const payload=body(),sent=JSON.stringify(payload);
        const [row]=await client.api(remote?path+'&revision=eq.'+remote.revision:table,payload,remote?'PATCH':'POST','return=representation');
@@ -60,7 +70,7 @@
        state.pending=sent!==JSON.stringify(body());
        if(!state.pending)state.edited=false;
      }else{
-       Object.assign(state,{name:remote.display_name,level:remote.level,scores:remote.scores,days:remote.days,tokens:remote.tokens,gems:remote.gems,rev:remote.revision});
+       Object.assign(state,{name:remote.display_name,level:remote.level,scores:remote.scores,days:remote.days,rev:remote.revision});
      }
      localSave();
      report(state.pending?'Saqlash kutilmoqda':'Bulutga saqlandi');
@@ -126,8 +136,6 @@
    if(act==='import'){
      const g=JSON.parse(localStorage.getItem(guest)||'{}');
      for(const k of ['days','scores'])for(const [key,v] of Object.entries(g[k]||{}))state[k][key]=Math.max(state[k][key]||0,v);
-     const total=Math.max(state.tokens+10*state.gems,(g.tokens||0)+10*(g.gems||0));
-     state.gems=Math.max(state.gems,g.gems||0);state.tokens=total-10*state.gems;
      save();render();await sync();
    }
    if(act==='exit'){

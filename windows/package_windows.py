@@ -19,8 +19,8 @@ with tempfile.TemporaryDirectory() as temp:
         shutil.copy2(here / name, folder / name)
     dist = here / "dist"
     dist.mkdir(exist_ok=True)
-    with zipfile.ZipFile(dist / "Englishbek-Windows-1.6.0.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    with zipfile.ZipFile(dist / "Englishbek-Windows-2.0.0.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(folder.rglob("*")):
             if path.is_file():
                 archive.write(path, path.relative_to(folder.parent))
-    print(dist / "Englishbek-Windows-1.6.0.zip")
+    print(dist / "Englishbek-Windows-2.0.0.zip")

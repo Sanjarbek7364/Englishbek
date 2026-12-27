@@ -85,7 +85,49 @@ if img:
     name='banner.'+img[1]
     (out/name).write_bytes(base64.b64decode(img[2]))
     html=html.replace(img[0],img[0].split('url(')[0]+'url(./'+name+')')
-entry.write_text(html)
+def upgrade(html):
+    def swap(start,end,replacement):
+        nonlocal html
+        a=html.index(start)
+        b=html.index(end,a+len(start))
+        html=html[:a]+replacement+html[b:]
+    swap('function streak() {','const passMark',"""function streak(){return window.EB?.uid()?state.serverStreak||0:0}
+""")
+    swap("if (button.dataset.action === 'exchange') {","if (getRoute()[0] !== 'dars'","""if (button.dataset.action === 'exchange') {
+      const id=EB.uid();
+      if(!id)return notify('Almashtirish uchun hisobga kiring.');
+      button.disabled=true;
+      EB.rpc('eb_exchange').then(r=>{
+        if(id!==EB.uid())return;
+        state.tokens=r.tokens;state.gems=r.gems;save();render();notify('1 olmos qo‘shildi.');
+      }).catch(()=>{button.disabled=false;notify('Almashtirish amalga oshmadi.')});
+      return;
+    }
+    """)
+    html=html.replace("quiz.reward = 2 * Math.max(0, quiz.score - previous);","quiz.reward = 0;")
+    html=html.replace("state.tokens += quiz.reward;","""if(quiz.score>=passMark(lesson))window.coach.complete();
+    if(EB.uid()){
+      state.outbox={...state.outbox};
+      const prior=state.outbox[lesson.id];
+      if(!prior||prior.score<quiz.score)state.outbox[lesson.id]={score:quiz.score,a:quiz.answers.slice()};
+    }""")
+    html=html.replace("scores.delete(word.key);","window.coach?.word(word.english,answer,correct);scores.delete(word.key);")
+    html=html.replace("player = audio;","player = audio;audio.onended=()=>window.coach.listen();")
+    html=html.replace("speech.lang = 'en-US';","speech.onend=()=>window.coach.listen();speech.lang = 'en-US';")
+    html=html.replace("const previous = state.days[today] || 0;","""const previous = state.days[today] || 0;
+  if(EB.uid()){
+   const who=EB.uid();
+   EB.rpc('eb_study',{p_seconds:5}).then(r=>{
+    if(EB.uid()!==who)return;
+    state.serverStreak=r.streak;state.days[r.day]=r.seconds;save();
+    if(previous<300&&r.seconds>=300){header('dars');notify('Bugungi maqsad bajarildi!')}
+   }).catch(()=>{});
+   return;
+  }""")
+    html=html.replace("Yangi token olish uchun eng yaxshi natijangizni yaxshilang.","Tokenlar hisobga kirganda serverda tekshiriladi.")
+    return html
+
+entry.write_text(upgrade(html))
 
 # Copy the shared offline exam, including its questions and original narration.
 shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)
