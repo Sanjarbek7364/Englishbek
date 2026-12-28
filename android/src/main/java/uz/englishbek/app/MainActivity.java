@@ -124,8 +124,26 @@ public class MainActivity extends Activity {
   busy=false;
   view.evaluateJavascript("window.updateDone && window.updateDone("+org.json.JSONObject.quote(msg)+")",null);
  }
- private void checkUpdate(){
-  if(busy){toast("Yangilash davom etmoqda.");return;}
+ private boolean foreground,checking,manualRequested,promptOpen;
+ @Override protected void onStart(){
+  super.onStart();
+  foreground=true;
+  checkUpdate(true);
+ }
+ @Override protected void onStop(){
+  foreground=false;
+  super.onStop();
+ }
+ private void checkUpdate(){checkUpdate(false);}
+ private void checkUpdate(boolean automatic){
+  if(closed||isFinishing())return;
+  if(checking){if(!automatic)manualRequested=true;return;}
+  if(busy||promptOpen){
+   if(!automatic)view.evaluateJavascript("window.updateDone && window.updateDone('Yangilash davom etmoqda.')",null);
+   return;
+  }
+  checking=true;
+  manualRequested=!automatic;
   busy=true;
   new Thread(()->{
    ApkUpdate.Release update=null;
@@ -134,9 +152,15 @@ public class MainActivity extends Activity {
    final ApkUpdate.Release release=update;
    final boolean versionFailed=failed;
    runOnUiThread(()->{
-    if(closed)return;
+    checking=false;
     busy=false;
+    if(closed||isFinishing())return;
+    if(!foreground){
+     if(manualRequested)message("Tekshiruv yakunlandi.");
+     return;
+    }
     if(release==null){
+     if(!manualRequested)return;
      if(versionFailed){
       message("Versiyani tekshirib bo‘lmadi.");
       new AlertDialog.Builder(this).setTitle("Yangilanish tekshirilmadi")
@@ -145,8 +169,10 @@ public class MainActivity extends Activity {
      }else refresh("Englishbek "+BuildConfig.VERSION_NAME+" — so‘nggi versiya.");
      return;
     }
-    message("Yangi APK mavjud.");
+    if(manualRequested)message("Yangi APK mavjud.");
+    promptOpen=true;
     new AlertDialog.Builder(this).setTitle("Englishbek "+release.name)
+     .setOnDismissListener(d->promptOpen=false)
      .setMessage("Yangi ilova versiyasi mavjud. Yuklash va o‘rnatishni boshlaysizmi?")
      .setNegativeButton("Keyinroq",(d,w)->message("Yangilash keyinga qoldirildi."))
      .setPositiveButton("Yangilash",(d,w)->downloadApk(release)).show();
