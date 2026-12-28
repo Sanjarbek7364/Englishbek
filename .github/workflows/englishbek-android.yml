@@ -58,3 +58,8 @@ jobs:
           TZ=UTC node tests/check.cjs
           npm install --no-save --ignore-scripts playwright@1.53.2
           node tests/smoke.cjs
+          python3 android/package_course.py staged
+          python3 android/publish_feed.py staged candidate.html
+          python3 tests/simulate_feed.py staged candidate.html
+          cp staged/index.html Englishbek/index.html
+          node tests/smoke.cjs
