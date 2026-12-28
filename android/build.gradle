@@ -4,12 +4,13 @@ def localStore = System.getenv('EB_STORE')
 android {
     namespace 'uz.englishbek.app'
     compileSdk 35
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'uz.englishbek.app.words'
         minSdk 23
         targetSdk 35
-        versionCode 14
-        versionName '2.2.0'
+        versionCode 15
+        versionName '2.2.1'
     }
     signingConfigs {
         if (localStore) {
@@ -56,6 +57,7 @@ android {
         inputs.dir('../exam')
         inputs.file('package_course.py')
         inputs.file('corrections.json')
+        inputs.files('advanced.py','units.txt')
         inputs.files(fileTree(".") { include "content-public.der" })
         outputs.dir(output)
         commandLine 'python3', 'package_course.py', output.absolutePath, channel

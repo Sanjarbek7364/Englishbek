@@ -49,9 +49,13 @@ final class ApkUpdate {
     }
 
     static HttpURLConnection open(String path) throws IOException {
+        try {return connect(path);} catch(IOException first){return connect(path);}
+    }
+    static HttpURLConnection connect(String path) throws IOException {
+        if ("version.json".equals(path)) path += "?t="+System.currentTimeMillis();
         HttpURLConnection c = (HttpURLConnection)new URL(SERVER + path).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
+        c.setConnectTimeout(7000);
+        c.setReadTimeout(12000);
         c.setUseCaches(false);
         c.setInstanceFollowRedirects(false);
         if (c.getResponseCode() != 200) {
@@ -72,7 +76,9 @@ final class ApkUpdate {
             }
             JSONObject j = new JSONObject(out.toString("UTF-8"));
             PackageInfo current = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
-            if (j.getInt("versionCode") <= current.versionCode) return null;
+            if (!activity.getPackageName().equals(j.getString("packageName")) || j.getInt("versionCode") < current.versionCode)
+                throw new IOException("Stale or unrelated manifest");
+            if (j.getInt("versionCode") == current.versionCode) return null;
             Release release = new Release(j);
             if (!activity.getPackageName().equals(release.packageName)) return null;
             return release;
@@ -85,7 +91,8 @@ final class ApkUpdate {
         return true;
     }
 
-    static void download(Activity a, Release release) throws Exception {
+    interface Progress {void report(int percent);}
+    static void download(Activity a, Release release,Progress progress) throws Exception {
         File target = new File(a.getCacheDir(), CACHE_APK);
         File tmp = new File(a.getCacheDir(), "englishbek-update.tmp.apk");
         boolean ok = false;
@@ -93,6 +100,7 @@ final class ApkUpdate {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             long count = 0;
             try (FileOutputStream out = new FileOutputStream(tmp)) {
+                int last=-1;
                 for (String part : release.parts) {
                     HttpURLConnection c = open(part);
                     try (InputStream in = c.getInputStream()) {
@@ -103,6 +111,8 @@ final class ApkUpdate {
                             if (count > release.size) throw new IOException("Size mismatch");
                             digest.update(b, 0, n);
                             out.write(b, 0, n);
+                            int pct=(int)(count*100/release.size);
+                            if(pct!=last){progress.report(pct);last=pct;}
                         }
                     } finally { c.disconnect(); }
                 }
@@ -145,3 +155,4 @@ final class ApkUpdate {
         catch (Exception e) { Toast.makeText(a,"O‘rnatish oynasi ochilmadi.",Toast.LENGTH_LONG).show(); }
     }
 }
+

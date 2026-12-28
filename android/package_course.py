@@ -160,6 +160,12 @@ page=page.replace('const src = trackSource(button.dataset.track);', '''const adv
   const src = advanced ? null : trackSource(button.dataset.track);''')
 page=page.replace('speech.rate = 0.88;', 'speech.rate = advanced ? .86 : .88; if(advanced){speech.volume=.72;speech.pitch=1.01;}')
 assert 'window.LessonVoice.speak' in page
+if len(sys.argv)>2 and sys.argv[2]=='direct':
+    page=page.replace("location.href='englishbek://refresh';",'''clearTimeout(window.ebRefreshTimer);
+  window.ebRefreshTimer=setTimeout(()=>updateDone('Javob kechikdi. Qayta urinib ko‘ring.'),48000);
+  if(window.EnglishbekUpdates)window.EnglishbekUpdates.check();
+  else location.href='englishbek://refresh';''').replace('function updateDone(message){','function updateDone(message){clearTimeout(window.ebRefreshTimer);')
+    assert 'window.EnglishbekUpdates.check()' in page
 entry.write_text(page)
 
 # Copy the shared offline exam, including its questions and original narration.
