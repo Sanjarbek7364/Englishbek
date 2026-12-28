@@ -1,1 +1,26 @@
-{"versionCode":9,"versionName":"1.6.0","packageName":"uz.englishbek.app.fresh"}
+{
+  "versionCode": 15,
+  "versionName": "2.2.1",
+  "packageName": "uz.englishbek.app.words",
+  "size": 17798995,
+  "sha256": "28ed1135c086813194616988a7914186084962faa7dd0d134f4aad1a39c2803d",
+  "parts": [
+    "updates/2.2.1/part-000.bin",
+    "updates/2.2.1/part-001.bin",
+    "updates/2.2.1/part-002.bin",
+    "updates/2.2.1/part-003.bin",
+    "updates/2.2.1/part-004.bin",
+    "updates/2.2.1/part-005.bin",
+    "updates/2.2.1/part-006.bin",
+    "updates/2.2.1/part-007.bin",
+    "updates/2.2.1/part-008.bin",
+    "updates/2.2.1/part-009.bin",
+    "updates/2.2.1/part-010.bin",
+    "updates/2.2.1/part-011.bin",
+    "updates/2.2.1/part-012.bin",
+    "updates/2.2.1/part-013.bin",
+    "updates/2.2.1/part-014.bin",
+    "updates/2.2.1/part-015.bin",
+    "updates/2.2.1/part-016.bin"
+  ]
+}
