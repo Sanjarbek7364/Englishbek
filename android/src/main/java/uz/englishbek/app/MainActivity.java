@@ -7,6 +7,7 @@ import android.widget.Toast;
 import android.os.Bundle;
 import android.webkit.*;
 public class MainActivity extends Activity {
+ private LessonVoice voice;
  private PermissionRequest mic;
  private void grantMic(){
   if(mic==null)return;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
     if(reset && HOME.equals(url)){w.clearHistory();reset=false;}
    }
   });
+  voice=new LessonVoice(this,view);view.addJavascriptInterface(voice,"LessonVoice");
   view.addJavascriptInterface(new Reminder.Bridge(this),"StudyReminder");
   view.setWebChromeClient(new WebChromeClient(){
    @Override public void onPermissionRequest(PermissionRequest r){
@@ -194,7 +196,7 @@ public class MainActivity extends Activity {
  private static final String HOME="file:///android_asset/index.html";
  @Override public void onBackPressed(){if(view.canGoBack())view.goBack();else super.onBackPressed();}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);view.saveState(b);}
- @Override protected void onPause(){view.loadUrl("javascript:if(typeof stopAudio==='function')stopAudio()");view.onPause();super.onPause();}
+ @Override protected void onPause(){if(voice!=null)voice.stop();view.loadUrl("javascript:if(typeof stopAudio==='function')stopAudio()");view.onPause();super.onPause();}
  @Override protected void onResume(){super.onResume();view.onResume();}
- @Override protected void onDestroy(){closed=true;if(pending!=null)pending.delete();view.destroy();super.onDestroy();}
+ @Override protected void onDestroy(){if(voice!=null)voice.close();closed=true;if(pending!=null)pending.delete();view.destroy();super.onDestroy();}
 }

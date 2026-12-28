@@ -38,8 +38,12 @@ html = entry.read_text()
 start = html.index('const lessons = ')
 end = html.index(';\nlet audioBank', start)
 lessons = json.loads(html[start+len('const lessons = '):end])
+from advanced import generate
+assert len(lessons)==277 and max(x['id'] for x in lessons)==281
+lessons.extend(generate())
+lessons.sort(key=lambda x:x['level'])
 summary = [{**{key:x[key] for key in ['id','level','title','number'] if key in x},'quiz':{'length':len(x['quiz'])}} for x in lessons]
-(out/'lessons.js').write_text('window.fullCourse='+html[start+len('const lessons = '):end]+';')
+(out/'lessons.js').write_text('window.fullCourse='+json.dumps(lessons,ensure_ascii=False,separators=(',',':'))+';')
 html = html[:start]+'const lessons = '+json.dumps(summary,ensure_ascii=False,separators=(',',':'))+html[end:]
 start=html.index('const vocabulary=')
 end=html.index(';',html.index('\n };',start))
@@ -149,7 +153,14 @@ def correct(m):
     return json.dumps([m[1],corrections[m[1]]],ensure_ascii=False,separators=(',',':')) if m[1] in corrections else m[0]
 dictionary=out/'dictionary.js'
 dictionary.write_text(re.sub(r'\["([^"]+)","[^"]*"\]',correct,dictionary.read_text()))
-entry.write_text(release_assets(upgrade(html)))
+page=release_assets(upgrade(html))
+page=page.replace('function stopAudio() {','function stopAudio() { window.LessonVoice?.stop();')
+page=page.replace('const src = trackSource(button.dataset.track);', '''const advanced=Number(button.dataset.track.split('-')[0])>=282;
+  if(advanced && window.LessonVoice){window.LessonVoice.speak(button.dataset.english);return;}
+  const src = advanced ? null : trackSource(button.dataset.track);''')
+page=page.replace('speech.rate = 0.88;', 'speech.rate = advanced ? .86 : .88; if(advanced){speech.volume=.72;speech.pitch=1.01;}')
+assert 'window.LessonVoice.speak' in page
+entry.write_text(page)
 
 # Copy the shared offline exam, including its questions and original narration.
 shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)

@@ -15,7 +15,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert(await loc('#refresh').first().isEnabled());
  }
  await click('a.tile.start');
- for(const [level,n] of Object.entries({A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
+ for(const [level,n] of Object.entries(process.argv[2]==="windows"?{A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974}:{A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
   await loc('.vtLevel').first().waitFor();
   assert.equal(await loc('.vtLevel').count(),6);
   await click('.vtLevel[href="#testlar/'+level+'"]');

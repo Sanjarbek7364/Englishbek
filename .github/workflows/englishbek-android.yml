@@ -54,15 +54,15 @@ jobs:
           find "$HOME/.gradle/caches/modules-2/files-2.1/com.android.tools.build/apksig" -name 'apksig-*.jar' -exec cp {} output/apksig.jar \;
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-2.1.1-unsigned
+          name: Englishbek-2.2.0-unsigned
           path: output/
           if-no-files-found: error
       - name: Package Windows version
         run: python3 windows/package_windows.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-Windows-2.1.0
-          path: windows/dist/Englishbek-Windows-2.1.0.zip
+          name: Englishbek-Windows-2.2.0
+          path: windows/dist/Englishbek-Windows-2.2.0.zip
           if-no-files-found: error
 
   interface:
@@ -74,7 +74,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 windows/package_windows.py
-          unzip -q windows/dist/Englishbek-Windows-2.1.0.zip
+          unzip -q windows/dist/Englishbek-Windows-2.2.0.zip
           TZ=UTC node tests/check.cjs
           npm install --no-save --ignore-scripts playwright@1.53.2
           node tests/smoke.cjs
@@ -112,6 +112,7 @@ jobs:
               ;;
             *)
               python3 android/package_course.py staged
+              python3 -c "import json,pathlib;p=pathlib.Path('staged/lessons.js');p.write_text('window.fullCourse='+json.dumps([x for x in json.loads(p.read_text().split('=',1)[1][:-1]) if not x.get('advanced')],ensure_ascii=False)+';')"
               case "$TARGET" in
                 1.6.0) rev=bc15f59c77de4774304eb113a131fb4ccd85bc0e ;;
                 2.0.0) rev=a123173e71d9f193ce7dac3f25b8956c41e3106c ;;

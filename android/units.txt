@@ -1,0 +1,330 @@
+@Travel|Our flight has been cancelled.|Reysimiz bekor qilindi.
+book another flight|boshqa reysga chipta olmoq
+request a refund|pulni qaytarishni so‘ramoq
+compare fares|yo‘l haqlarini solishtirmoq
+contact the airline|aviakompaniyaga murojaat qilmoq
+check the timetable|jadvalni tekshirmoq
+arrange a transfer|transportni tashkillashtirmoq
+extend our stay|turar joy muddatini uzaytirmoq
+notify the hotel|mehmonxonani ogohlantirmoq
+collect our luggage|yukimizni olib ketmoq
+review the insurance policy|sug‘urta shartlarini ko‘rib chiqmoq
+@Housing|The flat needs repairs.|Kvartirani ta’mirlash kerak.
+report the leak|suv sizayotgani haqida xabar bermoq
+call a plumber|santexnik chaqirmoq
+inspect the wiring|elektr simlarini tekshirmoq
+replace the lock|qulfni almashtirmoq
+negotiate the rent|ijara haqini kelishmoq
+photograph the damage|zararni suratga olmoq
+read the lease|ijara shartnomasini o‘qimoq
+obtain a quote|narx taklifini olmoq
+set a deadline|muddat belgilamoq
+inform the landlord|uy egasiga xabar bermoq
+@Job interviews|The interview is tomorrow.|Suhbat ertaga bo‘ladi.
+update our CVs|tarjimayi hollarimizni yangilamoq
+research the employer|ish beruvchi haqida ma’lumot to‘plamoq
+confirm the appointment|uchrashuvni tasdiqlamoq
+rehearse our answers|javoblarimizni mashq qilmoq
+prepare a portfolio|portfolio tayyorlamoq
+list our strengths|kuchli tomonlarimizni sanamoq
+discuss salary expectations|kutilayotgan maoshni muhokama qilmoq
+check the dress code|kiyinish qoidalarini tekshirmoq
+request references|tavsiyanomalar so‘ramoq
+clarify the duties|vazifalarni aniqlashtirmoq
+@Teamwork|The project is behind schedule.|Loyiha rejadan ortda qolmoqda.
+assign roles|vazifalarni taqsimlamoq
+track progress|ish borishini kuzatmoq
+reduce the workload|ish yukini kamaytirmoq
+share resources|resurslarni bo‘lishmoq
+resolve a dispute|nizoni hal qilmoq
+hold a briefing|qisqa yig‘ilish o‘tkazmoq
+revise the schedule|jadvalni qayta ko‘rib chiqmoq
+identify the delay|kechikish sababini aniqlamoq
+agree on priorities|ustuvor ishlarni kelishib olmoq
+delegate routine tasks|kundalik ishlarni boshqalarga topshirmoq
+@Community events|More guests are expected this year.|Bu yil ko‘proq mehmon kelishi kutilmoqda.
+reserve a venue|joy band qilmoq
+recruit volunteers|ko‘ngillilarni jalb qilmoq
+print invitations|taklifnomalarni chop etmoq
+hire a photographer|suratkash yollamoq
+organise refreshments|yengil tamaddi tayyorlamoq
+test the microphones|mikrofonlarni sinamoq
+mark the exits|chiqish yo‘llarini belgilamoq
+set up a registration desk|ro‘yxatga olish stolini tayyorlamoq
+order extra chairs|qo‘shimcha stullar buyurtma qilmoq
+welcome the speakers|ma’ruzachilarni kutib olmoq
+@Budgeting|Our monthly expenses have risen.|Oylik xarajatlarimiz oshdi.
+cut unnecessary spending|ortiqcha xarajatlarni qisqartirmoq
+compare prices|narxlarni solishtirmoq
+cancel a subscription|obunani bekor qilmoq
+record every purchase|har bir xaridni qayd etmoq
+estimate our income|daromadimizni taxminan hisoblamoq
+check bank statements|bank ko‘chirmalarini tekshirmoq
+keep receipts|cheklarni saqlamoq
+set a spending limit|xarajat chegarasini belgilamoq
+plan meals|ovqatlarni rejalashtirmoq
+calculate the balance|qoldiqni hisoblamoq
+@Online shopping|The wrong item has arrived.|Buyurtma o‘rniga boshqa mahsulot keldi.
+contact customer support|yordam xizmatiga murojaat qilmoq
+attach a photo|surat biriktirmoq
+find the order number|buyurtma raqamini topmoq
+request a replacement|almashtirib berishni so‘ramoq
+return the parcel|posilkani qaytarmoq
+check the warranty|kafolatni tekshirmoq
+describe the fault|nuqsonni tasvirlamoq
+save the correspondence|yozishmalarni saqlamoq
+track the shipment|jo‘natmani kuzatmoq
+leave a review|fikr yozib qoldirmoq
+@Study habits|The final exam is approaching.|Yakuniy imtihon yaqinlashmoqda.
+review our notes|qaydlarimizni takrorlamoq
+form a study group|o‘quv guruhi tuzmoq
+solve sample questions|namunaviy savollarni yechmoq
+memorise key terms|asosiy atamalarni yodlamoq
+summarise each chapter|har bobni qisqacha bayon qilmoq
+ask for feedback|fikr-mulohaza so‘ramoq
+practise pronunciation|talaffuzni mashq qilmoq
+analyse our mistakes|xatolarimizni tahlil qilmoq
+borrow a textbook|darslikni vaqtincha olmoq
+take regular breaks|muntazam tanaffus qilmoq
+@Green living|Our neighbourhood produces too much waste.|Mahallamizda juda ko‘p chiqindi hosil bo‘ladi.
+sort household waste|maishiy chiqindilarni saralamoq
+reuse containers|idishlardan qayta foydalanmoq
+collect scrap paper|makulatura yig‘moq
+avoid disposable bags|bir martalik paketlardan voz kechmoq
+donate old clothes|eski kiyimlarni ehson qilmoq
+repair broken appliances|buzilgan jihozlarni tuzatmoq
+reduce packaging|qadoq miqdorini kamaytirmoq
+compost food scraps|ovqat qoldiqlaridan kompost tayyorlamoq
+label recycling bins|saralash qutilariga belgi qo‘ymoq
+organise a clean-up|hashar uyushtirmoq
+@Digital publishing|Our school magazine is going online.|Maktab jurnalimiz elektron shaklga o‘tmoqda.
+choose a headline|sarlavha tanlamoq
+edit the draft|qoralamani tahrirlamoq
+verify the facts|dalillarni tekshirmoq
+interview a local artist|mahalliy san’atkordan intervyu olmoq
+credit the author|muallifni ko‘rsatmoq
+add captions|suratlarga izoh qo‘shmoq
+correct spelling mistakes|imlo xatolarini tuzatmoq
+design the cover|muqovani bezamoq
+publish the issue|jurnal sonini nashr etmoq
+invite comments|fikr bildirishga taklif qilmoq
+@Sports club|Membership is falling.|A’zolar soni kamaymoqda.
+offer a trial session|sinov mashg‘ulotini taklif qilmoq
+lower membership fees|a’zolik badalini tushirmoq
+survey former members|sobiq a’zolar orasida so‘rov o‘tkazmoq
+train new coaches|yangi murabbiylarni tayyorlamoq
+upgrade the equipment|jihozlarni yangilamoq
+introduce weekend classes|dam olish kunlari mashg‘ulotlar joriy qilmoq
+advertise the club|klubni reklama qilmoq
+host a tournament|turnir o‘tkazmoq
+extend opening hours|ish vaqtini uzaytirmoq
+improve changing rooms|kiyim almashtirish xonalarini yaxshilamoq
+@Local transport|The town centre is congested.|Shahar markazida tirbandlik bor.
+add a bus route|avtobus yo‘nalishini qo‘shmoq
+build a cycle lane|velosiped yo‘lagi qurmoq
+adjust traffic lights|svetoforlarni sozlamoq
+encourage car sharing|birga mashinada qatnashni rag‘batlantirmoq
+restrict parking|to‘xtash joylarini cheklamoq
+widen the pavement|piyodalar yo‘lagini kengaytirmoq
+count passing vehicles|o‘tayotgan transport vositalarini sanamoq
+consult local residents|mahalliy aholi bilan maslahatlashmoq
+improve road signs|yo‘l belgilarini yaxshilamoq
+introduce express services|tezkor qatnovlarni yo‘lga qo‘ymoq
+@Research design|The pilot study yielded inconsistent results.|Dastlabki tadqiqot natijalari bir-biriga mos kelmadi.
+refine the hypothesis|farazga aniqlik kiritmoq
+isolate a variable|bir o‘zgaruvchini ajratmoq
+expand the sample|tanlanmani kengaytirmoq
+address selection bias|tanlashdagi og‘ishni bartaraf etmoq
+replicate the experiment|tajribani takrorlamoq
+standardise the procedure|jarayonni standartlashtirmoq
+document anomalies|g‘ayrioddiy holatlarni qayd etmoq
+assess reliability|ishonchlilikni baholamoq
+disclose limitations|cheklovlarni oshkor qilmoq
+seek peer review|mutaxassislar taqrizini so‘ramoq
+@Negotiation|The talks have reached a deadlock.|Muzokaralar boshi berk ko‘chaga kirib qoldi.
+reopen negotiations|muzokaralarni qayta boshlamoq
+propose a compromise|murosali yechim taklif qilmoq
+appoint a mediator|vositachi tayinlamoq
+identify common ground|mushtarak jihatlarni aniqlamoq
+make a concession|yon bermoq
+amend the terms|shartlarga o‘zgartirish kiritmoq
+clarify our position|pozitsiyamizni aniqlashtirmoq
+defer the vote|ovoz berishni kechiktirmoq
+outline a settlement|kelishuvning asosiy bandlarini bayon qilmoq
+obtain written assurances|yozma kafolatlar olmoq
+@Urban planning|The redevelopment plan has drawn criticism.|Hududni yangilash rejasi tanqidga uchradi.
+commission an impact study|ta’sirni o‘rganishga buyurtma bermoq
+preserve historic landmarks|tarixiy obidalarni asramoq
+allocate green space|yashil hudud ajratmoq
+prioritise affordable housing|hamyonbop uy-joyga ustuvorlik bermoq
+revise zoning rules|hududlarga ajratish qoidalarini qayta ko‘rmoq
+hold a public hearing|jamoatchilik eshituvini o‘tkazmoq
+estimate construction costs|qurilish xarajatlarini chamalamoq
+upgrade infrastructure|infratuzilmani yangilamoq
+protect pedestrian access|piyodalar o‘tish imkonini saqlamoq
+publish revised plans|yangilangan rejalarni e’lon qilmoq
+@Journalism|Two eyewitness accounts contradict each other.|Ikki guvohning hikoyasi bir-biriga zid.
+corroborate the testimony|guvohlikni boshqa dalillar bilan tasdiqlamoq
+verify the timeline|voqealar ketma-ketligini tekshirmoq
+consult independent sources|mustaqil manbalarga murojaat qilmoq
+distinguish fact from opinion|faktni fikrdan farqlamoq
+withhold sensitive details|maxfiy tafsilotlarni oshkor etmay turmoq
+question the narrative|voqea talqinini shubha ostiga olmoq
+acknowledge uncertainty|noaniqlikni tan olmoq
+seek further clarification|qo‘shimcha izoh so‘ramoq
+review archival footage|arxiv tasvirlarini ko‘rib chiqmoq
+issue a correction|tuzatish e’lon qilmoq
+@Corporate strategy|Demand has shifted towards cheaper alternatives.|Talab arzonroq muqobillarga yo‘naldi.
+diversify our product range|mahsulot turlarini ko‘paytirmoq
+reassess market demand|bozor talabini qayta baholamoq
+streamline operations|ish jarayonlarini soddalashtirmoq
+renegotiate supplier contracts|yetkazib beruvchilar bilan shartnomalarni qayta kelishmoq
+forecast revenue|tushumni prognoz qilmoq
+reduce overheads|umumiy boshqaruv xarajatlarini kamaytirmoq
+explore new markets|yangi bozorlarni o‘rganmoq
+retain loyal customers|sodiq mijozlarni saqlab qolmoq
+benchmark performance|natijalarni mezonlar bilan solishtirmoq
+reconsider our pricing model|narxlash modelimizni qayta ko‘rib chiqmoq
+@Education policy|Access to higher education remains unequal.|Oliy ta’lim olish imkoniyatlari hamon teng emas.
+broaden eligibility|talablarga mos keluvchilar doirasini kengaytirmoq
+fund scholarships|stipendiyalarni moliyalashtirmoq
+review admission criteria|qabul mezonlarini qayta ko‘rib chiqmoq
+expand remote learning|masofaviy ta’limni kengaytirmoq
+assess regional disparities|hududiy tafovutlarni baholamoq
+subsidise transport|transport xarajatlarini qisman qoplamoq
+establish mentoring schemes|ustozlik dasturlarini yo‘lga qo‘ymoq
+monitor dropout rates|o‘qishni tashlash ko‘rsatkichlarini kuzatmoq
+remove administrative barriers|ma’muriy to‘siqlarni olib tashlamoq
+evaluate long-term outcomes|uzoq muddatli natijalarni baholamoq
+@Conservation|The wetland is shrinking rapidly.|Suv-botqoq hududi tez qisqarmoqda.
+restore natural habitats|tabiiy yashash joylarini tiklamoq
+monitor water levels|suv sathini kuzatmoq
+regulate land use|yerdan foydalanishni tartibga solmoq
+identify invasive species|invaziv turlarni aniqlamoq
+map vulnerable areas|zaif hududlarni xaritaga tushirmoq
+limit industrial discharge|sanoat oqovalari miqdorini cheklamoq
+engage local farmers|mahalliy fermerlarni jalb qilmoq
+secure conservation funding|muhofaza uchun mablag‘ topmoq
+measure biodiversity|biologik xilma-xillikni o‘lchamoq
+enforce environmental safeguards|ekologik himoya choralariga rioya etilishini ta’minlamoq
+@Organisational change|Staff turnover has doubled.|Xodimlar almashinuvi ikki baravar oshdi.
+conduct exit interviews|ketayotgan xodimlar bilan suhbat o‘tkazmoq
+restructure departments|bo‘limlarni qayta tashkil etmoq
+clarify reporting lines|bo‘ysunish tartibini aniqlashtirmoq
+enhance job security|ish o‘rni barqarorligini oshirmoq
+introduce flexible hours|moslashuvchan ish vaqtini joriy etmoq
+address staff concerns|xodimlar tashvishiga e’tibor qaratmoq
+review promotion policies|lavozim oshirish qoidalarini qayta ko‘rmoq
+invest in training|malaka oshirishga mablag‘ sarflamoq
+delegate authority|vakolatni topshirmoq
+measure employee satisfaction|xodimlar qoniqishini o‘lchamoq
+@Cultural heritage|A historic theatre faces closure.|Tarixiy teatr yopilish arafasida.
+launch a fundraising campaign|mablag‘ yig‘ish kampaniyasini boshlamoq
+commission a structural survey|bino mustahkamligini tekshirtirmoq
+archive rare recordings|noyob yozuvlarni arxivlamoq
+attract private sponsors|xususiy homiylarni jalb qilmoq
+restore the facade|bino old qismini tiklamoq
+document oral histories|og‘zaki tarixiy xotiralarni yozib olmoq
+negotiate a long lease|uzoq muddatli ijarani kelishmoq
+revive traditional performances|an’anaviy tomoshalarni qayta tiklamoq
+establish a charitable trust|xayriya jamg‘armasi tuzmoq
+apply for protected status|muhofaza maqomini olish uchun ariza bermoq
+@Supply chains|A key supplier has suspended deliveries.|Asosiy yetkazib beruvchi ta’minotni to‘xtatdi.
+source alternative materials|muqobil materiallar topmoq
+audit inventory|ombor zaxiralarini tekshirmoq
+reroute shipments|yuklar yo‘nalishini o‘zgartirmoq
+anticipate shortages|tanqislikni oldindan ko‘ra bilmoq
+negotiate shorter lead times|yetkazish muddatlarini qisqartirishni kelishmoq
+consolidate orders|buyurtmalarni birlashtirmoq
+allocate scarce resources|cheklangan resurslarni taqsimlamoq
+notify affected clients|vaziyatdan ta’sirlangan mijozlarni xabardor qilmoq
+assess contractual obligations|shartnoma majburiyatlarini baholamoq
+develop a contingency plan|favqulodda holatlar rejasini tuzmoq
+@Literary criticism|The narrator repeatedly contradicts herself.|Hikoyachi ayol o‘z so‘zlariga qayta-qayta zid gapiradi.
+interrogate the narrator’s assumptions|hikoyachining taxminlarini tanqidiy tekshirmoq
+trace a recurring motif|takrorlanuvchi motivni kuzatmoq
+unpack the central metaphor|asosiy metaforani chuqur sharhlamoq
+examine shifts in perspective|nuqtayi nazar o‘zgarishlarini o‘rganmoq
+distinguish irony from sincerity|kinoyani samimiyatdan ajratmoq
+reconsider the opening scene|kirish sahnasini qayta talqin qilmoq
+highlight textual ambiguities|matndagi ko‘p ma’nolilikni ko‘rsatmoq
+analyse narrative omissions|hikoyada aytilmagan jihatlarni tahlil qilmoq
+contrast rival interpretations|raqobatdagi talqinlarni qiyoslamoq
+explore the subtext|yashirin ma’noni o‘rganmoq
+@Ethical reasoning|The proposal benefits a privileged minority.|Taklif imtiyozli ozchilikka foyda keltiradi.
+scrutinise the moral premise|axloqiy asosni sinchiklab tekshirmoq
+weigh competing obligations|zid majburiyatlarni taroziga solmoq
+challenge vested interests|shaxsiy manfaatdor guruhlarga qarshi chiqmoq
+anticipate unintended consequences|kutilmagan oqibatlarni oldindan chamalamoq
+articulate a dissenting view|muxolif fikrni aniq ifodalamoq
+expose a double standard|ikki xil mezon qo‘llanayotganini fosh etmoq
+reconcile conflicting values|ziddiyatli qadriyatlarni muvofiqlashtirmoq
+define the scope of consent|rozilik doirasini belgilamoq
+question the underlying rationale|tub asosni shubha ostiga olmoq
+consider distributive justice|taqsimot adolatini hisobga olmoq
+@Historical inquiry|The surviving records are fragmentary.|Saqlanib qolgan qaydlar uzuq-yuluq.
+reconstruct the chronology|voqealar vaqt tartibini tiklamoq
+establish the manuscript’s provenance|qo‘lyozmaning kelib chiqishini aniqlamoq
+contextualise the correspondence|yozishmalarni davr sharoitida izohlamoq
+cross-reference primary sources|birlamchi manbalarni o‘zaro solishtirmoq
+qualify the prevailing account|hukmron talqinga aniqlik kiritmoq
+detect anachronisms|davrga mos kelmaydigan unsurlarni topmoq
+decipher marginal notes|hoshiyadagi qaydlarni o‘qib tushunmoq
+assess the author’s partiality|muallifning tarafkashligini baholamoq
+distinguish conjecture from evidence|farazni dalildan ajratmoq
+challenge retrospective judgements|keyingi davr nuqtayi nazaridan berilgan baholarga e’tiroz bildirmoq
+@Diplomacy|The communiqué has caused a diplomatic rift.|Qo‘shma bayonot diplomatik kelishmovchilikka sabab bo‘ldi.
+defuse mounting tensions|kuchayib borayotgan keskinlikni yumshatmoq
+broker a truce|sulh tuzishda vositachilik qilmoq
+reaffirm mutual commitments|o‘zaro majburiyatlarni yana tasdiqlamoq
+clarify a contentious clause|bahsli bandga aniqlik kiritmoq
+retract an inflammatory remark|keskinlikni kuchaytirgan gapni qaytarib olmoq
+preserve diplomatic channels|diplomatik aloqa yo‘llarini saqlamoq
+convene an emergency summit|favqulodda sammit chaqirmoq
+elicit a formal response|rasmiy javob olishga erishmoq
+coordinate a joint statement|qo‘shma bayonotni muvofiqlashtirmoq
+avert further escalation|keskinlikning yanada oshishiga yo‘l qo‘ymaslik choralarini ko‘rmoq
+@Causal inference|A correlation has been mistaken for causation.|O‘zaro bog‘liqlik sababiy aloqa deb yanglish talqin qilindi.
+identify confounding factors|natijani chalkashtiruvchi omillarni aniqlamoq
+test alternative explanations|muqobil izohlarni sinab ko‘rmoq
+quantify uncertainty|noaniqlikni miqdoriy baholamoq
+specify a counterfactual scenario|amalda yuz bermagan muqobil holatni tavsiflamoq
+examine reverse causality|teskari sababiy bog‘lanishni o‘rganmoq
+probe the model’s assumptions|model farazlarini chuqur tekshirmoq
+account for sampling error|tanlanma xatosini hisobga olmoq
+assess external validity|natijaning boshqa sharoitlarda amal qilishini baholamoq
+temper the conclusion|xulosa qat’iyligini yumshatmoq
+distinguish signal from noise|muhim qonuniyatni tasodifiy tebranishdan ajratmoq
+@Translation|The literal translation obscures the irony.|So‘zma-so‘z tarjima kinoyani sezilmas qilib qo‘yadi.
+capture the intended nuance|ko‘zlangan ma’no nozikligini yetkazmoq
+preserve the ambiguity|ikki ma’nolilikni saqlamoq
+adapt a cultural reference|madaniy ishorani moslashtirmoq
+render the idiom naturally|iborani tabiiy tarjima qilmoq
+reproduce the cadence|nutq ohangini qayta yaratmoq
+convey understated humour|nozik hazilni yetkazmoq
+avoid a misleading cognate|chalg‘ituvchi o‘zakdosh so‘zdan qochmoq
+retain the colloquial register|so‘zlashuv uslubini saqlab qolmoq
+clarify an obscure allusion|tushunarsiz ishorani izohlamoq
+recast the final sentence|oxirgi gapni qayta tuzmoq
+@Public discourse|The debate has become polarised.|Bahs keskin qarama-qarshi qutblarga ajraldi.
+expose a false dichotomy|soxta ikkiyoqlama tanlovni fosh etmoq
+disentangle overlapping claims|bir-biriga qo‘shilgan da’volarni ajratmoq
+reframe the central question|asosiy savolni boshqa nuqtayi nazardan qo‘ymoq
+concede a valid objection|asosli e’tirozni tan olmoq
+counter a sweeping generalisation|haddan tashqari umumlashtirishga javob bermoq
+lay bare a hidden premise|yashirin asosni ochib bermoq
+challenge a loaded question|yo‘naltiruvchi savolga e’tiroz bildirmoq
+acknowledge legitimate grievances|haqli noroziliklarni tan olmoq
+examine rhetorical framing|fikrning ritorik ifodalanishini tahlil qilmoq
+foster constructive dissent|konstruktiv fikrlar xilma-xilligini rivojlantirmoq
+@Critical synthesis|The two theories appear irreconcilable.|Ikki nazariyani murosaga keltirib bo‘lmaydigandek tuyuladi.
+delineate conceptual boundaries|tushuncha chegaralarini aniq belgilamoq
+reconcile divergent findings|farqli natijalarni muvofiqlashtirmoq
+distil the core argument|asosiy dalilning mohiyatini ajratib olmoq
+identify tacit assumptions|ochiq aytilmagan farazlarni aniqlamoq
+draw a tentative parallel|ehtiyotkorlik bilan o‘xshashlik ko‘rsatmoq
+integrate disparate perspectives|turlicha qarashlarni birlashtirmoq
+resolve a conceptual tension|tushunchalar o‘rtasidagi ziddiyatni hal qilmoq
+formulate a testable prediction|tekshirish mumkin bo‘lgan bashoratni shakllantirmoq
+articulate a unifying principle|birlashtiruvchi tamoyilni bayon etmoq
+qualify the final claim|yakuniy da’voning amal qilish chegarasini aniqlashtirmoq

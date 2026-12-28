@@ -27,7 +27,7 @@ await go('home');assert((await p.locator('#coachHome').innerText()).includes('Da
 await p.locator('a.tile.start').click();
 await p.locator('.vtLevel').first().waitFor();
 assert.equal(await p.locator('.vtLevel').count(),6);
-for(const [l,n] of Object.entries({A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
+for(const [l,n] of Object.entries({A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974})){
  await p.locator('.vtLevel[href="#testlar/'+l+'"]').click();
  await p.locator('.vtList button').first().waitFor();
  assert.equal(await p.locator('.vtList button').count(),n);
