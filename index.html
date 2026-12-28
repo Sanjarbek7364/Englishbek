@@ -1678,8 +1678,8 @@ if (!state.b1Expanded) {
 let quiz = null;
 let player = null;
 let toastTimer;
-let chatSendPending = false;
-let chatReady = Promise.resolve();
+
+
 
 const icons = {
   home: 'M3 10l9-7 9 7v10h-6v-6H9v6H3z',
@@ -1960,29 +1960,6 @@ function chat() {
     + '<section class="card"><p>Bu sinov versiyasida admin bilan yozishish va tarifga so‘rov yuborish hozircha mavjud emas.</p></section>';
 }
 
-async function api(method = 'GET', body, endpoint = 'chat') {
-  const response = await fetch(`./api/${endpoint}`, { method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
-  if (!response.ok) throw new Error('Server javob bermadi.');
-  return response.json();
-}
-
-async function refreshChat() {
-  const messages = $('messages');
-  if (!messages) return;
-  try {
-    const { messages: rows } = await api();
-    if (messages !== $('messages')) return;
-    const markup = rows.length ? rows.map((row) => `<div class="bubble ${row.sender === 'learner' ? 'mine' : ''}"><b>${row.sender === 'learner' ? 'Siz' : 'Admin'}</b><div>${escape(row.body)}</div><small>${new Date(row.created * 1000).toLocaleString()}</small></div>`).join('')
-      : '<p class="muted">Hozircha xabarlar yo‘q.</p>';
-    if (messages.innerHTML !== markup) {
-      messages.innerHTML = markup;
-      messages.scrollTop = messages.scrollHeight;
-    }
-  } catch {
-    if (messages === $('messages')) messages.textContent = 'Chatga ulanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.';
-  }
-}
-
 function notifications() {
   return heading('Bildirishnomalar', 'Englishbek’dagi yangiliklar')
     + `<div class="stack">${notices.map(({ title, body }) => `<article class="card"><h2>${title}</h2><p>${body}</p></article>`).join('')}</div>`;
@@ -2005,6 +1982,46 @@ function loadSection(name) {
    script.src='./'+name+'.js';
    script.onerror=()=>{loadedFiles.delete(name); reject(new Error(name))};
    script.onload=()=>{
+    if(name==='dictionary'){const fixes={
+ "prise":"buzib ochmoq",
+ "confide":"sirini aytmoq",
+ "beguiling":"maftunkor",
+ "distinguished":"taniqli, obro‘li",
+ "surprise":"hayrat; kutilmagan voqea; hayratlantirmoq",
+ "advance":"oldinga siljimoq",
+ "economical":"tejamkor",
+ "vaccine":"vaksina",
+ "tramp":"daydi; og‘ir qadam tashlamoq",
+ "methodical":"tartibli, izchil",
+ "heighten":"kuchaytirmoq, oshirmoq",
+ "oddity":"g‘alatilik, g‘ayrioddiy narsa",
+ "collaborative":"hamkorlikdagi",
+ "con":"aldamoq; firibgarlik",
+ "classy":"didli, bashang",
+ "obscure":"noaniq, kam tanilgan; xira qilmoq",
+ "conviction":"qat’iy ishonch; ayblov hukmi",
+ "apt to":"moyil, odatda shunday qiladigan",
+ "ecstatically":"zavq-shavq bilan",
+ "plumbing":"suv va kanalizatsiya quvurlari tizimi",
+ "behest":"buyruq, iltimos",
+ "buccaneer":"dengiz qaroqchisi",
+ "bona fide":"haqiqiy, chinakam",
+ "flighty":"yengiltak, beqaror",
+ "loiter":"bekor kezib yurmoq",
+ "minster":"katta yoki tarixiy cherkov",
+ "unharried":"bezovta qilinmagan, xotirjam",
+ "jarring":"yoqimsiz, nomuvofiq",
+ "blubbery":"yog‘li, semiz",
+ "egalitarian":"teng huquqlilik tarafdori",
+ "meticulously":"sinchkovlik bilan",
+ "artifice":"hiyla, nayrang",
+ "proverbial":"maqolga aylangan, hammaga ma’lum",
+ "flightiness":"yengiltaklik, beqarorlik",
+ "singe":"yuzasini kuydirmoq, tukini kuydirmoq",
+ "monastic":"monastirga oid",
+ "disparagement":"kamsitish, mensimaslik"
+}
+;for(const list of Object.values(window.ebDictionary))for(const row of list)if(Object.hasOwn(fixes,row[0]))row[1]=fixes[row[0]];}
     if(name==='lessons'){
      window.fullCourse.forEach((item,i)=>Object.assign(lessons[i],item));
      window.fullCourse=null;
@@ -2047,7 +2064,7 @@ async function render() {
     header(safePage);
     $('main').innerHTML = pages[safePage](id);
   }
-  if (page === 'chat') chatReady = refreshChat();
+
 }
 
 function updateQuiz(lesson, selector) {
@@ -2144,25 +2161,6 @@ $('main').addEventListener('submit', async (event) => {
     header('profil');
     notify('Profil saqlandi.');
   }
-  if (event.target.id === 'chat-form' && !chatSendPending) {
-    const input = $('message');
-    const body = input.value.trim();
-    if (!body) return;
-    chatSendPending = true;
-    const button = event.target.querySelector('button');
-    button.disabled = true;
-    try {
-      await chatReady;
-      await api('POST', { body });
-      if (input === $('message') && input.value.trim() === body) input.value = '';
-      await refreshChat();
-    } catch {
-      notify('Xabar yuborilmadi. Qayta urinib ko‘ring.');
-    } finally {
-      chatSendPending = false;
-      $('chat-form')?.querySelector('button')?.removeAttribute('disabled');
-    }
-  }
 });
 
 window.addEventListener('hashchange', () => {
@@ -2203,7 +2201,7 @@ setInterval(() => {
     notify('Bugungi 5 daqiqalik maqsad bajarildi!');
   }
 }, 5000);
-setInterval(() => { if (!document.hidden && getRoute()[0] === 'chat' && !chatSendPending) chatReady = refreshChat(); }, 12000);
+
 const EB_API_KEY = 'sb_publishable_2rsqJatTNA2FQ1TV2sLjTQ_Uw8rZ7SK';
 // This is a public publishable key, never a service-role key.
 const EB_URL = 'https://kpbwourlcuwtsxawabzx.supabase.co';

@@ -127,7 +127,29 @@ def upgrade(html):
     html=html.replace("Yangi token olish uchun eng yaxshi natijangizni yaxshilang.","Tokenlar hisobga kirganda serverda tekshiriladi.")
     return html
 
-entry.write_text(upgrade(html))
+
+def release_assets(page):
+    # Legacy demo chat never renders a message form. Supabase uses cloud.js.
+    page=page[:page.index("async function api(method = 'GET'")]+page[page.index('function notifications()'):]
+    page=page[:page.index("  if (event.target.id === 'chat-form'")]+page[page.index("});\n\nwindow.addEventListener('hashchange'"):]
+    page=re.sub(r"^.*(?:chatReady|chatSendPending).*$","",page,flags=re.M)
+    assert "./api/" not in page
+    if len(sys.argv)>2 and sys.argv[2]=='play':
+        page=page.replace('window.checkUpdate=checkUpdate;window.updateDone=updateDone;','')
+        page=re.sub(r'<button id="refresh"[^>]*>.*?</button>', '',page)
+        page=page[:page.index('function checkUpdate(btn)')]+page[page.index('function course(code)'):]
+        assert 'englishbek://refresh' not in page
+    elif len(sys.argv)>2 and sys.argv[2]=='direct':
+        public=Path(__file__).parent/'content-public.der'
+        if public.is_file():shutil.copyfile(public,out/'content-public.der')
+        else:(out/'content-public.der').unlink(missing_ok=True)
+    return page
+corrections=json.loads((Path(__file__).parent/'corrections.json').read_text())
+def correct(m):
+    return json.dumps([m[1],corrections[m[1]]],ensure_ascii=False,separators=(',',':')) if m[1] in corrections else m[0]
+dictionary=out/'dictionary.js'
+dictionary.write_text(re.sub(r'\["([^"]+)","[^"]*"\]',correct,dictionary.read_text()))
+entry.write_text(release_assets(upgrade(html)))
 
 # Copy the shared offline exam, including its questions and original narration.
 shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)

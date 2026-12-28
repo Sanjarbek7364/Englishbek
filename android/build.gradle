@@ -1,24 +1,64 @@
 plugins { id 'com.android.application' version '8.6.1' }
 repositories { google(); mavenCentral() }
+def localStore = System.getenv('EB_STORE')
 android {
     namespace 'uz.englishbek.app'
-    compileSdk 34
+    compileSdk 35
     defaultConfig {
-        applicationId (project.findProperty("englishbekApplicationId") ?: "uz.englishbek.app.fresh")
+        applicationId 'uz.englishbek.app.words'
         minSdk 23
-        targetSdk 34
-        versionCode 12
-        versionName '2.1.0'
+        targetSdk 35
+        versionCode 13
+        versionName '2.1.1'
+    }
+    signingConfigs {
+        if (localStore) {
+            owner {
+                storeFile file(localStore)
+                storePassword System.getenv('EB_STORE_PASSWORD')
+                keyAlias System.getenv('EB_KEY_ALIAS')
+                keyPassword System.getenv('EB_KEY_PASSWORD') ?: System.getenv('EB_STORE_PASSWORD')
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            debuggable false
+            if (localStore) signingConfig signingConfigs.owner
+        }
+        debug { applicationIdSuffix '.dev' }
+    }
+    flavorDimensions 'channel'
+    productFlavors {
+        direct { dimension 'channel' }
+        play { dimension 'channel' }
+    }
+    def privateSources = ['MainActivity.java','Feed.java','ApkUpdate.java','UpdateFileProvider.java'].collect { 'uz/englishbek/app/'+it }
+    sourceSets {
+        main {
+            java.exclude privateSources
+            assets.setSrcDirs([])
+        }
+        direct {
+            java.srcDir 'src/main/java'
+            java.include privateSources
+        }
     }
 }
-
-def courseAssets = file("$buildDir/generated/courseAssets")
-android.sourceSets.main.assets.setSrcDirs([courseAssets])
-tasks.register('packageCourse', Exec) {
-    inputs.dir('src/main/assets')
-    inputs.dir('../exam')
-    inputs.file('package_course.py')
-    outputs.dir(courseAssets)
-    commandLine 'python3', 'package_course.py', courseAssets.absolutePath
+['direct','play'].each { channel ->
+    def output = file("$buildDir/generated/courseAssets/$channel")
+    android.sourceSets[channel].assets.setSrcDirs([output])
+    def task = tasks.register("package${channel.capitalize()}Course", Exec) {
+        inputs.dir('src/main/assets')
+        inputs.dir('../exam')
+        inputs.file('package_course.py')
+        inputs.file('corrections.json')
+        inputs.files(fileTree(".") { include "content-public.der" })
+        outputs.dir(output)
+        commandLine 'python3', 'package_course.py', output.absolutePath, channel
+    }
+    tasks.matching { it.name.startsWith("pre${channel.capitalize()}") && it.name.endsWith("Build") }.configureEach { dependsOn task }
 }
-tasks.named('preBuild').configure { dependsOn 'packageCourse' }

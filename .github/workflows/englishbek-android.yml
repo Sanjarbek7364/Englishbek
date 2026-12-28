@@ -21,21 +21,41 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Assemble debug APK
+      - name: Verify signed content behavior
+        run: |
+          javac -d /tmp/eb-check android/src/main/java/uz/englishbek/app/Feed.java tests/FeedTest.java
+          java -cp /tmp/eb-check uz.englishbek.app.FeedTest
+      - name: Build separate release variants
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDirectRelease assemblePlayRelease bundlePlayRelease
+      - name: Check release packaging
+        run: |
+          set -euo pipefail
+          tool=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          mkdir -p output
+          for channel in direct play; do
+            apk=$(find android/build/outputs/apk/$channel/release -name '*.apk' | head -1)
+            "$tool" dump badging "$apk" > badging
+            grep -F "package: name='uz.englishbek.app.words'" badging
+            grep -F "application-label:'Englishbek'" badging
+            if grep -q application-debuggable badging; then exit 1; fi
+            unzip -p "$apk" assets/index.html > page.html
+            if grep -Fq './api/' page.html; then exit 1; fi
+            if [ "$channel" = play ]; then
+              if grep -q REQUEST_INSTALL_PACKAGES badging || grep -q 'englishbek://refresh' page.html; then exit 1; fi
+              unzip -p "$apk" 'classes*.dex' | strings > dextext
+              if grep -E 'ApkUpdate|UpdateFileProvider|raw.githubusercontent.com|REQUEST_INSTALL_PACKAGES' dextext; then exit 1; fi
+            else
+              grep -q REQUEST_INSTALL_PACKAGES badging
+            fi
+            cp "$apk" output/$channel.apk
+          done
+          cp android/build/outputs/bundle/playRelease/*.aab output/play.aab
+          find "$HOME/.gradle/caches/modules-2/files-2.1/com.android.tools.build/apksig" -name 'apksig-*.jar' -exec cp {} output/apksig.jar \;
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-2.1.0-debug
-          path: android/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-      - name: Assemble separate update-channel candidate
-        working-directory: android
-        run: gradle --no-daemon assembleDebug -PenglishbekApplicationId=uz.englishbek.app.words
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Englishbek-2.1.0-update-channel-debug
-          path: android/build/outputs/apk/debug/*.apk
+          name: Englishbek-2.1.1-unsigned
+          path: output/
           if-no-files-found: error
       - name: Package Windows version
         run: python3 windows/package_windows.py

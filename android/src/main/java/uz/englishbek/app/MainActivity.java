@@ -67,18 +67,22 @@ public class MainActivity extends Activity {
    @Override public void onPermissionRequestCanceled(PermissionRequest r){if(mic==r)mic=null;}
   });
   setContentView(view);
-  cache=new File(getFilesDir(),"content-v4.html");
+  cache=new File(getFilesDir(),"content-signed-v1.bin");
+  new File(getFilesDir(),"content-v4.html").delete();
+  try{contentKey=Feed.bytes(getAssets().open("content-public.der"),2048);}catch(IOException ignored){}
+
   showCurrent();
  }
+ private byte[] contentKey;
  private File cache,pending;
  private boolean busy,reset,closed;
  private void showCurrent(){
   reset=true;
-  if(!cache.exists()){view.loadUrl(HOME);return;}
+  if(contentKey==null||!cache.exists()){view.loadUrl(HOME);return;}
   {
    new Thread(new Runnable(){public void run(){
     try{
-     final String html=Feed.read(cache);
+     final String html=Feed.read(cache,contentKey);
      runOnUiThread(new Runnable(){public void run(){if(!closed)show(html);}});
     }catch(IOException|OutOfMemoryError e){
      runOnUiThread(new Runnable(){public void run(){if(!closed){cache.delete();view.loadUrl(HOME);}}});
@@ -151,15 +155,15 @@ public class MainActivity extends Activity {
  }
  private void refresh(String currentMessage){
   if(busy)return;
+  if(contentKey==null){message("Kontent kaliti o‘rnatilmagan. Ichki darslar ochiq.");return;}
   busy=true;
   new Thread(new Runnable(){public void run(){
    File tmp=null;
    try{
     tmp=File.createTempFile("course-", ".tmp",getFilesDir());
     final File next=tmp;
-    boolean bundled=!cache.exists();
-    boolean changed=Feed.download(!bundled?new FileInputStream(cache):getAssets().open("baseline.bin"),next,bundled);
-    final String html=changed?Feed.read(next):null;
+    boolean changed=Feed.download(cache,next,contentKey);
+    final String html=changed?Feed.read(next,contentKey):null;
     runOnUiThread(new Runnable(){public void run(){
      if(closed){next.delete();return;}
      if(html==null){next.delete();message(currentMessage);return;}
@@ -169,6 +173,9 @@ public class MainActivity extends Activity {
       if(!closed && pending==next){next.delete();pending=null;busy=false;showCurrent();toast("Yangilanish ochilmadi. Oldingi nusxa saqlandi.");}
      }},45000);
     }});
+   }catch(Feed.Invalid invalid){
+    if(tmp!=null)tmp.delete();
+    runOnUiThread(()->{if(!closed){cache.delete();busy=false;view.loadUrl(HOME);toast("Imzo tasdiqlanmadi. Ichki darslar ochildi.");}});
    }catch(IOException|OutOfMemoryError ex){
     if(tmp!=null)tmp.delete();
     runOnUiThread(new Runnable(){public void run(){

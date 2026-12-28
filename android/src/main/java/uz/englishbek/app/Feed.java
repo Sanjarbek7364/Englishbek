@@ -2,54 +2,64 @@ package uz.englishbek.app;
 import java.io.*;
 import java.net.*;
 import java.security.*;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 final class Feed {
- static byte[] copy(InputStream source,File target)throws IOException{
-  try(InputStream in=source;FileOutputStream out=target==null?null:new FileOutputStream(target)){
-   MessageDigest digest;
-   try{digest=MessageDigest.getInstance("SHA-256");}catch(NoSuchAlgorithmException e){throw new IOException(e);}
-   byte[] buf=new byte[65536];
-   int n;
-   while((n=in.read(buf))!=-1){
-    digest.update(buf,0,n);
-    if(out!=null)out.write(buf,0,n);
+ static final int MAX=32*1024*1024;
+ static final String SERVER="https://raw.githubusercontent.com/Sanjarbek7364/Englishbek/main/";
+ static final class Invalid extends IOException {
+  Invalid(){super("Invalid signed course");}
+ }
+ static byte[] bytes(InputStream input,int max)throws IOException{
+  try(InputStream in=input; ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   byte[] b=new byte[16384];int n;
+   while((n=in.read(b))!=-1){
+    if(out.size()+n>max)throw new Invalid();
+    out.write(b,0,n);
    }
-   if(out!=null)out.getFD().sync();
-   return digest.digest();
+   return out.toByteArray();
   }
  }
- static boolean download(InputStream previous,File target,boolean bundled)throws IOException{
-  byte[] old;
-  if(bundled){
-   old=new byte[32];
-   try(DataInputStream in=new DataInputStream(previous)){in.readFully(old);}
-  }else old=copy(previous,null);
-  HttpURLConnection c=(HttpURLConnection)new URL("https://raw.githubusercontent.com/Sanjarbek7364/Englishbek/main/index.html?t="+System.currentTimeMillis()).openConnection();
+ static byte[] get(String path,int max,String query)throws IOException{
+  HttpURLConnection c=(HttpURLConnection)new URL(SERVER+path+query).openConnection();
   try{
-   c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);
-   if(c.getResponseCode()!=200)throw new IOException();
-   return !Arrays.equals(old,copy(c.getInputStream(),target));
+   c.setConnectTimeout(12000);c.setReadTimeout(25000);c.setUseCaches(false);c.setInstanceFollowRedirects(false);
+   int status=c.getResponseCode();
+   if(status==404)throw new Invalid();
+   if(status!=200)throw new IOException();
+   return bytes(c.getInputStream(),max);
   }finally{c.disconnect();}
  }
- static String read(File file)throws IOException{
-  // Read directly into one exact-sized array, without growing a byte buffer.
-  long size=file.length();
-  if(size>Integer.MAX_VALUE)throw new IOException();
-  char[] data=new char[(int)size];
-  int used=0;
-  try(Reader in=new InputStreamReader(new FileInputStream(file),"UTF-8")){
-   while(used<data.length){
-    int n=in.read(data,used,data.length-used);
-    if(n<0)break;
-    used+=n;
-   }
-  }
-  String web=new String(data,0,used);
-  int end=web.length();
-  while(end>0 && Character.isWhitespace(web.charAt(end-1)))end--;
-  if(!web.startsWith("</html>",end-7))throw new IOException();
-  for(String key:new String[]{"/* englishbek-mobile-v1 */","englishbek://refresh","englishbek-v1","const levels = [","const lessons = [","const standaloneAudio =","const $ = (id)"})
-   if(!web.contains(key))throw new IOException();
+ static String verify(byte[] html,byte[] signature,byte[] publicKey)throws Invalid{
+  try{
+   Signature verifier=Signature.getInstance("SHA256withRSA");
+   verifier.initVerify(KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(publicKey)));
+   verifier.update(html);
+   if(!verifier.verify(signature))throw new Invalid();
+  }catch(GeneralSecurityException e){throw new Invalid();}
+  String web=new String(html,java.nio.charset.StandardCharsets.UTF_8);
+  if(!web.trim().endsWith("</html>"))throw new Invalid();
+  for(String key:new String[]{"/* englishbek-mobile-v1 */","englishbek://refresh","englishbek-v1","const levels = [","const lessons = [","const standaloneAudio =","const $ = (id)","const storageKey = 'englishbek-v1';","render();"})
+   if(!web.contains(key))throw new Invalid();
   return web;
+ }
+ static String read(File file,byte[] publicKey)throws IOException{
+  try(DataInputStream in=new DataInputStream(new FileInputStream(file))){
+   int n=in.readInt();
+   if(n<256||n>1024)throw new Invalid();
+   byte[] signature=new byte[n];in.readFully(signature);
+   return verify(bytes(in,MAX),signature,publicKey);
+  }catch(EOFException e){throw new Invalid();}
+ }
+ static boolean download(File previous,File target,byte[] publicKey)throws IOException{
+  String query="?t="+System.currentTimeMillis();
+  byte[] sig=get("index.html.sig",1024,query);
+  byte[] html=get("index.html",MAX,query);
+  String web=verify(html,sig,publicKey);
+  if(previous.exists()&&web.equals(read(previous,publicKey)))return false;
+  try(FileOutputStream f=new FileOutputStream(target);DataOutputStream out=new DataOutputStream(f)){
+   out.writeInt(sig.length);out.write(sig);out.write(html);out.flush();f.getFD().sync();
+  }
+  return true;
  }
 }
