@@ -73,7 +73,7 @@ async function render() {
  const sequence=++renderSequence;
  const route=getRoute();
  const tasks=[];
- if(['dars','sozlar','xatolar'].includes(route[0]) || (route[0]==='kurs' && route[1])) tasks.push(loadSection('lessons'));
+ if(['dars','sozlar','xatolar','lugat'].includes(route[0]) || (route[0]==='kurs' && route[1])) tasks.push(loadSection('lessons'));
  if(['lugat','oktagon','xatolar'].includes(route[0])) tasks.push(loadSection('dictionary'));
  if(tasks.length){
   try{await Promise.all(tasks)}catch(e){
@@ -166,7 +166,10 @@ if len(sys.argv)>2 and sys.argv[2]=='direct':
   if(window.EnglishbekUpdates)window.EnglishbekUpdates.check();
   else location.href='englishbek://refresh';''').replace('function updateDone(message){','function updateDone(message){clearTimeout(window.ebRefreshTimer);')
     assert 'window.EnglishbekUpdates.check()' in page
-entry.write_text(page)
+start=page.index(' let dictionaryIndex;')
+end=page.index(' const sozlamalar=()=>',start)
+page=page[:start]+Path(__file__).with_name('level_dictionary.js').read_text()+page[end:]
+entry.write_text(page.replace('9 107 ta so‘z va ibora','A1 – C2 · So‘zlar va tarjimalar'))
 
 # Copy the shared offline exam, including its questions and original narration.
 shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)

@@ -9,8 +9,8 @@ android {
         applicationId 'uz.englishbek.app.words'
         minSdk 23
         targetSdk 35
-        versionCode 16
-        versionName '2.2.2'
+        versionCode 17
+        versionName '2.2.3'
     }
     signingConfigs {
         if (localStore) {
@@ -56,7 +56,7 @@ android {
         inputs.dir('src/main/assets')
         inputs.dir('../exam')
         inputs.file('package_course.py')
-        inputs.file('corrections.json')
+        inputs.files('corrections.json','level_dictionary.js')
         inputs.files('advanced.py','units.txt')
         inputs.files(fileTree(".") { include "content-public.der" })
         outputs.dir(output)

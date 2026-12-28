@@ -19,6 +19,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await loc('[data-track="574-word-24"]').waitFor();
   await p.evaluate(()=>location.hash='home');
  }
+ await click('a.banner[href="#lugat"]');
+ for(const [level,count] of Object.entries({A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974})){
+  await click('a[href="#lugat/'+level+'"]');
+  await loc('#lookup').waitFor();
+  if(!web)assert.equal(parseInt(await loc('#found').textContent()),count);
+  assert.equal(await loc('#entries .entry').count(),60);
+  await click('[data-more-words]');
+  assert.equal(await loc('#entries .entry').count(),120);
+  await click('#hideUz');
+  await click('#entries summary');
+  assert(await loc('#entries details').first().evaluate(d=>d.open));
+  await loc('#lookup').fill(await loc('#entries strong').first().textContent());
+  assert(await loc('#entries strong').count());
+  await click('a[href="#lugat"]');
+ }
+ await p.evaluate(()=>location.hash='home');
  await click('a.tile.start');
  for(const [level,n] of Object.entries(!web?{A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974}:{A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
   await loc('.vtLevel').first().waitFor();
