@@ -1,13 +1,13 @@
 {
-  "versionCode": 22,
-  "versionName": "2.2.8",
+  "versionCode": 23,
+  "versionName": "2.2.9",
   "packageName": "uz.englishbek.app.words",
-  "size": 17911575,
-  "sha256": "b370a9a64db70c52e0d6b95bd8d829523606c649d849946c5a14708de20b613c",
+  "size": 17911580,
+  "sha256": "1b32ee246112b301ab2eb8e6c92c8d2e62227b200c28072774327c84d823be30",
   "parts": [
-    "updates/2.2.8/part-000.bin",
-    "updates/2.2.8/part-001.bin",
-    "updates/2.2.8/part-002.bin",
-    "updates/2.2.8/part-003.bin"
+    "updates/2.2.9/part-000.bin",
+    "updates/2.2.9/part-001.bin",
+    "updates/2.2.9/part-002.bin",
+    "updates/2.2.9/part-003.bin"
   ]
 }
