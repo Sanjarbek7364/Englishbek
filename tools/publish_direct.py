@@ -15,7 +15,8 @@ if not 0<len(data)<=100*1024**2:raise ValueError('APK size')
 folder=Path('updates')/name
 folder.mkdir(parents=True,exist_ok=False)
 parts=[]
-step=2**20
+# Limit sequential HTTP round trips on Android while keeping retries bounded.
+step=4_500_000
 for i in range(0,len(data),step):
  p=folder/f'part-{len(parts):03}.bin'
  p.write_bytes(data[i:i+step])
