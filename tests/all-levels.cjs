@@ -14,8 +14,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.evaluate(()=>updateDone('Darslar yangilangan.'));
   assert(await loc('#refresh').first().isEnabled());
  }
+ if(!web){
+  await p.evaluate(()=>location.hash='dars/574/lugat');
+  await loc('[data-track="574-word-24"]').waitFor();
+  await p.evaluate(()=>location.hash='home');
+ }
  await click('a.tile.start');
- for(const [level,n] of Object.entries(process.argv[2]==="windows"?{A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974}:{A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
+ for(const [level,n] of Object.entries(!web?{A1:1176,A2:1466,B1:2595,B2:2544,C1:1034,C2:974}:{A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
   await loc('.vtLevel').first().waitFor();
   assert.equal(await loc('.vtLevel').count(),6);
   await click('.vtLevel[href="#testlar/'+level+'"]');

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
+    paths: ['index.html', 'android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
 permissions:
   contents: read
 jobs:
