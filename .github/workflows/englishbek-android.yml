@@ -26,23 +26,23 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-2.0.0-debug
+          name: Englishbek-2.1.0-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Assemble separate update-channel candidate
         working-directory: android
-        run: gradle --no-daemon assembleDebug -PenglishbekApplicationId=uz.englishbek.app.live
+        run: gradle --no-daemon assembleDebug -PenglishbekApplicationId=uz.englishbek.app.words
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-2.0.0-update-channel-debug
+          name: Englishbek-2.1.0-update-channel-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Package Windows version
         run: python3 windows/package_windows.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Englishbek-Windows-2.0.0
-          path: windows/dist/Englishbek-Windows-2.0.0.zip
+          name: Englishbek-Windows-2.1.0
+          path: windows/dist/Englishbek-Windows-2.1.0.zip
           if-no-files-found: error
 
   interface:
@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 windows/package_windows.py
-          unzip -q windows/dist/Englishbek-Windows-2.0.0.zip
+          unzip -q windows/dist/Englishbek-Windows-2.1.0.zip
           TZ=UTC node tests/check.cjs
           npm install --no-save --ignore-scripts playwright@1.53.2
           node tests/smoke.cjs

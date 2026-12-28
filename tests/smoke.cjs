@@ -20,5 +20,36 @@ await click('recover');await click('close');
 await go('dars/1/audio');console.log((await p.locator('main').innerText()).slice(0,150));
 await click('voice');await click('mic');await p.waitForTimeout(600);await click('mic');await p.waitForTimeout(250);assert(await p.locator('dialog audio').isVisible());await click('close');
 await go('dars/1/test');for(let i of [0,1,0,0,2]){await p.locator('[data-answer="'+i+'"]').first().click();await p.locator('[data-action=next]').click()}
-await go('home');assert((await p.locator('#coachHome').innerText()).includes('Dars · 1/1'));await go('kurs');assert(await p.locator('#mockEntry').count());assert(!errs.length);console.log('PASS')
+await go('home');assert((await p.locator('#coachHome').innerText()).includes('Dars · 1/1'));await go('kurs');assert(await p.locator('#mockEntry').count());assert(!errs.length);await go('home');
+await p.locator('a.tile.start').click();
+await p.locator('.vtLevel').first().waitFor();
+assert.equal(await p.locator('.vtLevel').count(),6);
+for(const [l,n] of Object.entries({A1:1176,A2:1466,B1:2595,B2:2414,C1:924,C2:884})){
+ await p.locator('.vtLevel[href="#testlar/'+l+'"]').click();
+ await p.locator('.vtList button').first().waitFor();
+ assert.equal(await p.locator('.vtList button').count(),n);
+ await go('testlar')
+}
+await go('testlar/B1');
+await p.locator('[data-vt=start]').click();
+await p.locator('.vtOption').first().waitFor();
+assert.equal(await p.locator('.vtStrip button').count(),2595);
+await p.locator('[data-answer-id="0"]').click();
+assert.equal(await p.locator('.vtStrip .vtOk').count(),1);
+await p.locator('[data-vt=next]').click();
+await p.locator('.vtOption:not([data-answer-id="1"])').first().click();
+assert.equal(await p.locator('.vtStrip .vtBad').count(),1);
+await p.locator('[data-vt=jump]').click();
+await p.locator('.vtJump input').fill('2595');
+await p.locator('.vtJump button').click();
+assert.equal(await p.locator('.vtStrip [aria-current]').textContent(),'2595');
+await p.reload();
+await p.locator('.vtOption').first().waitFor();
+assert.equal(await p.locator('.vtStrip [aria-current]').textContent(),'2595');
+assert.equal(await p.locator('.vtStrip .vtBad').count(),1);
+await p.locator('[data-vt=next]').click();
+assert.equal(await p.locator('.vtStrip [aria-current]').textContent(),'3');
+assert.deepEqual(errs,[]);
+console.log('Six levels, all words, B1 answers, jump, persistence PASS');
+
 }finally{await browser.close()}})()
