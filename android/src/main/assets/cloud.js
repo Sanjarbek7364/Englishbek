@@ -59,6 +59,7 @@ window.EB = (() => {
     catch(e){if(e.status!==401)throw e;return http('/rest/v1/'+path,{method,body,token:await token(true),prefer})}
   }
   async function signup(name,email,password) {
+    if(Array.from(password).length<8)throw Object.assign(Error('Kamida 8 belgi kiriting.'),{status:400});
     const redirect=location.protocol==='https:'?location.origin+location.pathname:'https://sanjarbek7364.github.io/Englishbek/';
     const d=await auth('signup?redirect_to='+encodeURIComponent(redirect),{email,password,data:{name}});
     return {session:!!persist(d),confirmation:!d?.access_token};
@@ -80,6 +81,7 @@ window.EB = (() => {
       document.body.append(d);d.showModal();
       d.querySelector('form').onsubmit=async e=>{
        e.preventDefault();const [a,b]=d.querySelectorAll('input'),msg=d.querySelector('p');
+       if(Array.from(a.value).length<8){msg.textContent='Kamida 8 belgi kiriting.';return}
        if(a.value!==b.value){msg.textContent='Parollar mos emas';return}
        try{await http('/auth/v1/user',{method:'PUT',token:access,body:{password:a.value}});d.close();d.remove();alert('Yangi parol saqlandi.')}catch{msg.textContent='Havolani yangilang yoki boshqa parol tanlang.'}
       };return '';
@@ -109,7 +111,7 @@ window.EB = (() => {
   const ranking=(limit=100)=>limit>100&&admin()?rpc('eb_admin_list'):rpc('eb_board',{n:limit});
   const messages=(id=uid())=>api('eb_messages?select=id,user_id,sender,body,created_at&user_id=eq.'+encodeURIComponent(id)+'&order=created_at.asc&limit=200');
   const send=(body,id=uid(),sender='learner')=>api('eb_messages',{user_id:id,sender,body},'POST','return=minimal');
-  return {recover,erase,uid,admin,signin,signup,signout,restoreCallback,token,api,rpc,getProgress,getDays,ranking,messages,send,hasSession:()=>!!session};
+  return {email:()=>session?.user?.email||claims().email||"",recover,erase,uid,admin,signin,signup,signout,restoreCallback,token,api,rpc,getProgress,getDays,ranking,messages,send,hasSession:()=>!!session};
 })();
 
 function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
@@ -132,7 +134,13 @@ function englishCoach({course,loadCourse,passedLesson,mobile,toast}){
    if(right&&(!scheduled||!old||old.due>date()))return;
    const stage=right?old.stage+1:0;
    v.review=v.review.filter(x=>x.en!==en);
-   if(stage<4)v.review.push({en,uz,stage,due:date(intervals[stage])})
+   const row={en,uz,stage,due:date(intervals[stage]||0),stamp:Math.max(Date.now(),(old?.stamp||0)+1,(v.lastStamp||0)+1)};
+   if(stage<4)v.review.push(row);
+   if(client.uid()){
+    v.lastStamp=row.stamp;
+    v.changes=[...(v.changes||[]).filter(x=>x.en!==en),row];
+    window.queueReview?.();
+   }
   })
  }
  const due=v=>v.review.filter(x=>x.due<=date());
