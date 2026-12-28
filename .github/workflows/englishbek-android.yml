@@ -63,3 +63,44 @@ jobs:
           python3 tests/simulate_feed.py staged candidate.html
           cp staged/index.html Englishbek/index.html
           node tests/smoke.cjs
+
+  level-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['1.6.0','2.0.0','2.1.0','windows','web']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test all six levels after content refresh
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.53.2
+          case "$TARGET" in
+            web)
+              python3 -m http.server 8181 --bind 127.0.0.1 >/tmp/eb-http.log 2>&1 &
+              ;;
+            windows)
+              python3 windows/package_windows.py
+              unzip -q windows/dist/Englishbek-Windows-*.zip
+              mv Englishbek staged
+              ;;
+            *)
+              python3 android/package_course.py staged
+              case "$TARGET" in
+                1.6.0) rev=bc15f59c77de4774304eb113a131fb4ccd85bc0e ;;
+                2.0.0) rev=a123173e71d9f193ce7dac3f25b8956c41e3106c ;;
+                2.1.0) rev=53f81a5e5e34272f47f025853a46fff53a0b6dc0 ;;
+              esac
+              for file in cloud.js profile.js entry.js; do
+                git show "$rev:android/src/main/assets/$file" >"staged/$file"
+              done
+              python3 tests/simulate_feed.py staged index.html
+              ;;
+          esac
+          node tests/all-levels.cjs "$TARGET"
