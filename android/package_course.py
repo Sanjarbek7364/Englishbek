@@ -173,3 +173,12 @@ entry.write_text(page.replace('9 107 ta so‘z va ibora','A1 – C2 · So‘zlar
 
 # Copy the shared offline exam, including its questions and original narration.
 shutil.copytree(Path(__file__).resolve().parents[1] / 'exam', out / 'exam', dirs_exist_ok=True)
+
+# Shared R. Murphy assets: keep the course and pronunciation packs available offline.
+murphy_source = Path(__file__).resolve().parents[1] / 'murphy'
+murphy_output = out / 'murphy'
+murphy_output.mkdir(exist_ok=True)
+for item in sorted(murphy_source.glob('*.js')):
+    shutil.copy2(item, murphy_output / item.name)
+murphy_specs = json.loads((murphy_output / 'data.js').read_text(encoding='utf8').split('=', 1)[1].strip().rstrip(';'))
+assert len(list(murphy_output.glob('audio-*.js'))) == len(murphy_specs)

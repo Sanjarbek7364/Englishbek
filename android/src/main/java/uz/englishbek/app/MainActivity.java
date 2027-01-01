@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     if("data".equals(uri.getScheme())||"blob".equals(uri.getScheme())||HOME.equals(uri.toString())
       ||"file:///android_asset/dictionary.js".equals(uri.toString())
       ||"file:///android_asset/lessons.js".equals(uri.toString())
+      ||uri.toString().matches("file:///android_asset/murphy/(section|data|audio-[0-9]{2})[.]js")
       ||"file:///android_asset/banner.jpeg".equals(uri.toString())||uri.toString().matches("file:///android_asset/tracks/[0-9]+[.]mp3"))return null;
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }

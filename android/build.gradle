@@ -55,6 +55,7 @@ android {
     def task = tasks.register("package${channel.capitalize()}Course", Exec) {
         inputs.dir('src/main/assets')
         inputs.dir('../exam')
+        inputs.dir('../murphy')
         inputs.file('package_course.py')
         inputs.files('corrections.json','level_dictionary.js')
         inputs.files('advanced.py','units.txt')

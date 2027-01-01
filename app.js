@@ -81,6 +81,35 @@ function levelCards(){return `<div class="levels">${levels.map(([id,name,uz])=>{
 const dashboard=window.englishHome({lessons,passed,streak,getState:()=>state,bar,esc,mobile:false});
 Object.assign(pageNames,dashboard.titles);
 installLevelTests({dashboard,pageNames,toast:notify,feedback:()=>{},bank:async()=>{const r=await fetch("./words.json");if(!r.ok)throw Error();return r.json()}});
+// R. Murphy: a lazy-loaded independent course shared by web, Android and Windows.
+(function installMurphySection(){
+  const home=dashboard.pages.home;
+  const entry=
+    '<a class="mu-home-entry" href="#murphy" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(125deg,#173c48,#126651);color:white;border-radius:19px;padding:17px;margin:14px 0;text-decoration:none"><span><strong style="display:block;font-size:20px">R. Murphy</strong><small style="display:block;color:#d1f5e9;margin-top:4px">Grammatika va kundalik ingliz tili · 10 dars</small></span><b aria-hidden="true" style="font-size:25px">›</b></a>';
+  dashboard.pages.home=(...args)=>{const html=home(...args),anchor='<a class="banner" href="#lugat">';return html.includes(anchor)?html.replace(anchor,entry+anchor):html+entry};
+  pageNames.murphy='R. Murphy';
+  const assets=new Map();
+  function script(path){
+    if(assets.has(path))return assets.get(path);
+    const promise=new Promise((resolve,reject)=>{
+      const s=document.createElement('script');s.src=path;
+      s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('Bo‘lim yuklanmadi.'));};
+      document.head.append(s);
+    }).catch(err=>{assets.delete(path);throw err});
+    assets.set(path,promise);return promise;
+  }
+  dashboard.pages.murphy=()=>{
+    queueMicrotask(async()=>{
+      const root=document.getElementById('ebMurphy');if(!root)return;
+      try{
+        if(!window.EBMurphyData)await script('./murphy/data.js');
+        if(!window.EnglishbekMurphy)await script('./murphy/section.js');
+        if(root.isConnected&&location.hash.startsWith('#murphy'))window.EnglishbekMurphy.mount(root);
+      }catch{if(root.isConnected)root.innerHTML='<p>R. Murphy bo‘limini ochib bo‘lmadi. Internetga ulanib qayta urinib ko‘ring.</p><a href="#home">Bosh sahifa</a>';}
+    });
+    return '<section id="ebMurphy" aria-live="polite"><p>R. Murphy yuklanmoqda…</p></section>';
+  };
+})();
 function course(level){
  if(!levels.some(l=>l[0]===level))return heading('O‘quv dasturi','A1 darajasidan C2 darajasigacha o‘zingizga mos mavzuni tanlang.')+levelCards();
  const items=levelLessons(level),info=levels.find(l=>l[0]===level);
@@ -208,7 +237,7 @@ async function playAudio(b){
 async function downloadAudio(level,b){
  if(!('caches'in window)){notify('Bu brauzer oflayn saqlashni qo‘llamaydi.');return}
  b.disabled=true;const text=b.textContent;
- try{const cache=await caches.open('englishbek-v2-runtime');const files=[...new Set(levelLessons(level).map(l=>audioFile(l.id)))];let i=0;for(const f of files){b.textContent='Yuklanmoqda '+(++i)+'/'+files.length;await cache.add(new URL('./'+f,location.href));}notify('Daraja audiosi oflaynga saqlandi.')}
+ try{const cache=await caches.open('englishbek-course-audio-v1');const files=[...new Set(levelLessons(level).map(l=>audioFile(l.id)))];let i=0;for(const f of files){b.textContent='Yuklanmoqda '+(++i)+'/'+files.length;await cache.add(new URL('./'+f,location.href));}notify('Daraja audiosi oflaynga saqlandi.')}
  catch(e){notify('Audio saqlanmadi: '+e.message)}finally{b.disabled=false;b.textContent=text}
 }
 async function syncAccount(name=null){

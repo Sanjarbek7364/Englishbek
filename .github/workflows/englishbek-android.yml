@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
+    paths: ['index.html', 'app.js', 'sw.js', 'murphy/**', 'tests/murphy*.cjs', 'android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
 permissions:
   contents: read
 jobs:
@@ -126,3 +126,17 @@ jobs:
               ;;
           esac
           node tests/all-levels.cjs "$TARGET"
+
+  murphy-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check all questions, unique vocabulary, audio and offline cache
+        run: node tests/murphy.cjs
+      - name: Browser smoke test including offline audio playback
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.53.2
+          node tests/murphy-browser.cjs
