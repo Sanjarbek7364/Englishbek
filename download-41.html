@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102e2a">
+<title>Englishbek 41 — APK</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#102e2a;color:#edf8f3;font:16px/1.55 system-ui,sans-serif;padding:24px}main{width:min(100%,430px);background:#193d37;border:1px solid #366b5e;border-radius:26px;padding:28px;box-shadow:0 24px 65px #071d19aa}img{width:72px;height:72px;border-radius:19px}h1{margin:12px 0 4px;font-size:30px;line-height:1.2}p{margin:8px 0 18px;color:#c0d9d0}button,a.download{display:block;width:100%;border:0;border-radius:14px;padding:14px;text-align:center;background:#c3f5d8;color:#0d382c;font-weight:750;font:700 16px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.65;cursor:wait}progress{width:100%;accent-color:#8ce6ae;margin:18px 0 6px;height:8px}#status{font-size:14px;min-height:24px;margin:4px 0 0}small{display:block;margin-top:18px;color:#abcabd}a.home{color:#b0e9cd;display:inline-block;margin-top:18px;font-size:14px}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<img src="./icon-192.png" alt="Englishbek">
+<h1>Englishbek 41</h1>
+<p>Android APK · 19,8 MB<br>R. Murphy: 20 ta dars</p>
+<button id="start" type="button">APK yuklab olish</button>
+<progress id="progress" max="19770977" value="0" hidden></progress>
+<p id="status" role="status" aria-live="polite"></p>
+<a id="save" class="download" download="Englishbek-41.apk" hidden>Englishbek-41.apk ni saqlash</a>
+<small>Yuklash tugagach, APK faylini oching va o‘rnatishni tasdiqlang. Eski ilova mavjud bo‘lsa, uni o‘chirmasdan yangilang.</small>
+<a class="home" href="./">Englishbek veb-ilovasi</a>
+</main>
+<script>
+'use strict';
+const total=19770977,expected='794209198873bc97c2a3c2e87c7059947d8f6150443d25d185fd02cd17073e34';
+const sizes=[4500000,4500000,4500000,4500000,1770977];
+const start=document.getElementById('start'),progress=document.getElementById('progress'),status=document.getElementById('status'),save=document.getElementById('save');
+let objectURL;
+start.addEventListener('click',async()=>{
+  start.disabled=true;save.hidden=true;progress.hidden=false;progress.value=0;
+  if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
+  try{
+    if(!crypto.subtle)throw Error('Xavfsiz HTTPS ulanishi kerak.');
+    const bytes=new Uint8Array(total);let received=0;
+    for(let i=0;i<sizes.length;i++){
+      status.textContent='Yuklanmoqda: '+Math.floor(received/total*100)+'%';
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+      try{
+        const response=await fetch('./updates/41.0.0/part-'+String(i).padStart(3,'0')+'.bin',{signal:controller.signal,cache:'no-store'});
+        if(!response.ok)throw Error('Yuklash manzili javob bermadi.');
+        const part=new Uint8Array(await response.arrayBuffer());
+        if(part.length!==sizes[i])throw Error('Fayl bo‘lagi to‘liq yuklanmadi.');
+        bytes.set(part,received);received+=part.length;progress.value=received;
+      }finally{clearTimeout(timeout);}
+    }
+    status.textContent='APK yaxlitligi tekshirilmoqda…';
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(received!==total||digest!==expected)throw Error('Fayl yaxlitligi tekshiruvidan o‘tmadi.');
+    objectURL=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+    save.href=objectURL;save.hidden=false;start.hidden=true;status.textContent='APK tayyor. Saqlash tugmasini bosing.';
+  }catch(err){status.textContent=(err.name==='AbortError'?'Yuklash vaqti tugadi.':err.message)+' Qayta urinib ko‘ring.';start.disabled=false;}
+});
+</script>
+</body></html>
