@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'app.js', 'sw.js', 'murphy/**', 'tests/murphy*.cjs', 'android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
+    paths: ['index.html', 'app.js', 'sw.js', 'murphy/**', 'tests/murphy*.cjs', 'tests/publish_direct_test.py', 'tools/**', 'android/**', 'exam/**', 'windows/**', '.github/workflows/englishbek-android.yml']
 permissions:
   contents: read
 jobs:
@@ -134,6 +134,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify integer-version update metadata
+        run: python3 tests/publish_direct_test.py
       - name: Check all questions, unique vocabulary, audio and offline cache
         run: node tests/murphy.cjs
       - name: Browser smoke test including offline audio playback

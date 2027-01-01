@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
     }
     if(manualRequested)message("Yangi APK mavjud.");
     promptOpen=true;
-    new AlertDialog.Builder(this).setTitle("Englishbek "+release.name)
+    new AlertDialog.Builder(this).setTitle("Englishbek "+release.displayName)
      .setOnDismissListener(d->promptOpen=false)
      .setMessage("Yangi ilova versiyasi mavjud. Yuklash va o‘rnatishni boshlaysizmi?")
      .setNegativeButton("Keyinroq",(d,w)->message("Yangilash keyinga qoldirildi."))
@@ -184,7 +184,7 @@ public class MainActivity extends Activity {
   if(busy)return;
   busy=true;
   android.app.ProgressDialog progress=new android.app.ProgressDialog(this);
-  progress.setTitle("Englishbek "+release.name);
+  progress.setTitle("Englishbek "+release.displayName);
   progress.setMessage("Yuklanmoqda va imzo tekshirilmoqda…");
   progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
   progress.setMax(100);progress.setCancelable(false);progress.show();

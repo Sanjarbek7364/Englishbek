@@ -25,17 +25,19 @@ final class ApkUpdate {
 
     static final class Release {
         final int code;
-        final String name, packageName, sha256;
+        final String name, displayName, packageName, sha256;
         final long size;
         final String[] parts;
         Release(JSONObject j) throws Exception {
             code = j.getInt("versionCode");
             name = j.getString("versionName");
+            displayName = j.optString("displayName", name);
             packageName = j.getString("packageName");
             sha256 = j.getString("sha256").toLowerCase(Locale.US);
             size = j.getLong("size");
             JSONArray a = j.getJSONArray("parts");
             if (code < 1 || !name.matches("[0-9]+[.][0-9]+[.][0-9]+") ||
+                (!displayName.equals(name) && !(displayName.equals(Integer.toString(code)) && name.equals(displayName + ".0.0"))) ||
                 !sha256.matches("[a-f0-9]{64}") || size < 1 || size > MAX_APK_BYTES ||
                 a.length() < 1 || a.length() > 100) throw new IOException("Invalid update metadata");
             parts = new String[a.length()];
