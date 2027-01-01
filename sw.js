@@ -1,5 +1,5 @@
 /* Englishbek offline assets; never cache authentication or API responses. */
-const VERSION=13;
+const VERSION=14;
 const CORE='englishbek-v'+VERSION+'-core';
 const RUNTIME='englishbek-v'+VERSION+'-runtime';
 const COURSE_AUDIO='englishbek-course-audio-v1';
@@ -27,7 +27,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(fetch(req).then(response=>{if(response.ok&&home){let copy=response.clone();event.waitUntil(caches.open(CORE).then(c=>c.put('./index.html',copy)))}return response}).catch(()=>home?caches.match('./index.html'):caches.match(req).then(hit=>hit||Response.error())));
   return;
  }
- if(/^murphy\/audio-\d{2}\.js$/.test(url.pathname.slice(scope.pathname.length))){
+ if(/^murphy\/audio-\d{2,3}\.js$/.test(url.pathname.slice(scope.pathname.length))){
   event.respondWith(caches.open(MURPHY_AUDIO).then(c=>c.match(req)).then(hit=>hit||fetch(req)));
   return;
  }

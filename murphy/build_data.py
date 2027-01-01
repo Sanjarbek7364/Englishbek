@@ -1,6 +1,6 @@
 """Original Englishbek R. Murphy companion course. Rebuild data and optional offline audio.
 Run: python3 murphy/build_data.py [--audio] (audio requires ffmpeg with flite).
-The grammar sequence follows the first five grammar points; all examples and exercises are original.
+The grammar sequence follows the first ten grammar points; all examples and exercises are original.
 """
 from pathlib import Path
 import json, random, re, subprocess, base64, sys
@@ -764,6 +764,9 @@ I need to ___ some money.|exchange|exchanges|exchanged
 Where can I ___ a taxi?|get|gets|got
 Have a safe ___!|trip|receipt|lesson
 """)}
+from next_units import extend, grammar_bank
+extend(V, NOTES, TITLES, DIALOGUES, DAILY_FINAL, words, rule, rows)
+
 def daily_bank(lesson):
     w=V[lesson];out=[]
     rng=random.Random(lesson)
@@ -785,7 +788,7 @@ def build():
             assert x['en'].lower() not in all_words, x
             all_words.add(x['en'].lower())
         rng=random.Random(9030+i)
-        b=contrast2() if i==7 else tense_bank(i) if i%2 else daily_bank(i)
+        b=(grammar_bank(i,item,rows) if i>=11 and i%2 else contrast2() if i==7 else tense_bank(i) if i%2 else daily_bank(i))
         assert len(b)==45, (i,len(b))
         assert len({q['prompt'] for q in b})==45, i
         # The final contains 15 fresh form/context questions and 15 vocabulary questions.
@@ -799,7 +802,7 @@ def build():
             final.append(multiple(q,rng))
         rng.shuffle(final)
         lessons.append(dict(id=i,title=title,subtitle=subtitle,type='grammar' if i%2 else 'daily',unit=(i+1)//2 if i%2 else None,rules=NOTES[i],dialogue=DIALOGUES.get(i,[]),words=[dict(en=x['en'],uz=x['uz']) for x in w],writing=[dict(prompt=q['prompt'],hint=q['hint'],answers=q['answers'],why=q['why']) for q in b[:15]],choice=[multiple(q,rng) for q in b[15:30]],final=final))
-    assert len(all_words)==300
+    assert len(all_words)==30*len(TITLES)
     return lessons
 
 def main():
@@ -808,6 +811,8 @@ def main():
     if '--audio' in sys.argv:
         with TemporaryDirectory() as tmp:
             for lesson in lessons:
+                if '--from' in sys.argv and lesson['id']<int(sys.argv[sys.argv.index('--from')+1]):
+                    continue
                 pack=[]
                 for word in lesson['words']:
                     p=Path(tmp)/'line.mp3'

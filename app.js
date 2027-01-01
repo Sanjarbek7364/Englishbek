@@ -85,7 +85,7 @@ installLevelTests({dashboard,pageNames,toast:notify,feedback:()=>{},bank:async()
 (function installMurphySection(){
   const home=dashboard.pages.home;
   const entry=
-    '<a class="mu-home-entry" href="#murphy" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(125deg,#173c48,#126651);color:white;border-radius:19px;padding:17px;margin:14px 0;text-decoration:none"><span><strong style="display:block;font-size:20px">R. Murphy</strong><small style="display:block;color:#d1f5e9;margin-top:4px">Grammatika va kundalik ingliz tili · 10 dars</small></span><b aria-hidden="true" style="font-size:25px">›</b></a>';
+    '<a class="mu-home-entry" href="#murphy" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(125deg,#173c48,#126651);color:white;border-radius:19px;padding:17px;margin:14px 0;text-decoration:none"><span><strong style="display:block;font-size:20px">R. Murphy</strong><small style="display:block;color:#d1f5e9;margin-top:4px">Grammatika va kundalik ingliz tili · 20 dars</small></span><b aria-hidden="true" style="font-size:25px">›</b></a>';
   dashboard.pages.home=(...args)=>{const html=home(...args),anchor='<a class="banner" href="#lugat">';return html.includes(anchor)?html.replace(anchor,entry+anchor):html+entry};
   pageNames.murphy='R. Murphy';
   const assets=new Map();

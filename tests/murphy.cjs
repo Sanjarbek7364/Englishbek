@@ -17,7 +17,7 @@ const context={
 vm.createContext(context);
 vm.runInContext(source('murphy/data.js'),context);
 const lessons=context.window.EBMurphyData;
-assert.equal(lessons.length,10);
+assert.equal(lessons.length,20);
 const unique=new Set();
 for(const l of lessons){
  assert.equal(l.type,l.id%2?'grammar':'daily');assert.equal(l.words.length,30);
@@ -29,7 +29,7 @@ for(const l of lessons){
  const pack=context.window.EBMurphyAudio[l.id];assert.equal(pack.length,30);
  for(const clip of pack){const bytes=Buffer.from(clip.split(',')[1],'base64');assert(bytes.length>1000);assert(bytes.subarray(0,3).toString()==='ID3'||bytes[0]===255)}
 }
-assert.equal(unique.size,300);
+assert.equal(unique.size,600);
 vm.runInContext(source('murphy/section.js'),context);
 const root={isConnected:true,innerHTML:'',querySelector(sel){if(sel==='[data-mu-status]')return status;if(this.innerHTML.includes('data-mu-audioinfo')){if(sel==='[data-mu-audioinfo]')return audioInfo;if(sel==='[data-mu=download]')return button}return null}};
 function go(path){location.hash='#murphy'+path;context.window.EnglishbekMurphy.mount(root)}
@@ -37,7 +37,7 @@ async function act(action,i){await root.onclick({stopPropagation(){},target:{clo
 function write(answer){root.onsubmit({preventDefault(){},stopPropagation(){},target:{matches:()=>true,answer}})}
 const state=()=>JSON.parse(saved.get('eb-murphy-progress-v1:'+user)||'{}');
 (async()=>{
- go('');assert.equal((root.innerHTML.match(/class="mu-lesson"/g)||[]).length,10);
+ go('');assert.equal((root.innerHTML.match(/class="mu-lesson"/g)||[]).length,20);
  for(const l of lessons){
   go('/'+l.id);assert.equal((root.innerHTML.match(/class="mu-lesson"/g)||[]).length,4);
   go('/'+l.id+'/explain');assert(root.innerHTML.includes('Tushuntirish'));await act('read');
@@ -57,7 +57,7 @@ const state=()=>JSON.parse(saved.get('eb-murphy-progress-v1:'+user)||'{}');
  }
  go('/1/words/list');await act('download');assert(mockCache.size===1);await act('audio',0);assert(audioPlayed);
  user='different';go('/1');assert(root.innerHTML.includes('0 / 4 bo‘lim yakunlandi'));user='guest';go('/1');assert(root.innerHTML.includes('4 / 4 bo‘lim yakunlandi'));
- console.log('PASS: all 10 lessons, all 600 correct answers, all 300 matching pairs, flashcards, user isolation, 300 MP3 payloads and audio download/playback code paths');
+ console.log('PASS: all 20 lessons, all 1200 correct answers, all 600 matching pairs, flashcards, user isolation, 600 MP3 payloads and audio download/playback code paths');
  // Service worker: install core, preserve cached audio on activation, use dedicated
  // Murphy pack while offline, and keep old course audio after cache version change.
  const scopes='https://example.test/Englishbek/',stores=new Map(),events={};let offline=false;
@@ -67,10 +67,10 @@ const state=()=>JSON.parse(saved.get('eb-murphy-progress-v1:'+user)||'{}');
  const self={location:{origin:'https://example.test'},registration:{scope:scopes},clients:{async claim(){}},async skipWaiting(){},addEventListener:(n,f)=>events[n]=f};
  vm.runInNewContext(source('sw.js'),{self,caches,URL,Promise,Response:{error:()=>null},fetch:async()=>{if(offline)throw Error('offline');return response}});
  const old=await caches.open('englishbek-v2-runtime');await old.put('./audio-5.js',response);
- const audio=await caches.open('englishbek-murphy-audio-v1');await audio.put('./murphy/audio-01.js',response);
+ const audio=await caches.open('englishbek-murphy-audio-v1');await audio.put('./murphy/audio-01.js',response);await audio.put('./murphy/audio-20.js',response);
  let p;events.install({waitUntil:x=>p=x});await p;events.activate({waitUntil:x=>p=x});await p;
  offline=true;
  const request=async(path,mode='cors')=>{let result;events.fetch({request:{method:'GET',url:abs(path),mode},respondWith:x=>result=x,waitUntil(){}});return result};
- assert(await request('./murphy/audio-01.js'));assert(await request('./murphy/data.js'));assert(await request('./words.json'));assert(await request('./audio-5.js'));assert(await request('./','navigate'));
+ assert(await request('./murphy/audio-01.js'));assert(await request('./murphy/audio-20.js'));assert(await request('./murphy/data.js'));assert(await request('./words.json'));assert(await request('./audio-5.js'));assert(await request('./','navigate'));
  console.log('PASS: PWA offline core, downloaded Murphy audio, legacy audio migration, dictionary JSON and navigation');
 })().catch(e=>{console.error(e);process.exitCode=1});

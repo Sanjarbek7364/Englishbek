@@ -19,7 +19,10 @@ const server=http.createServer((req,res)=>{
   p.setDefaultTimeout(15000);
   await p.goto(url);await p.locator('a.mu-home-entry').click();
   await p.locator('#ebMurphy .mu-lesson').first().waitFor();
-  assert.equal(await p.locator('#ebMurphy .mu-lesson').count(),10);
+  assert.equal(await p.locator('#ebMurphy .mu-lesson').count(),20);
+  await p.locator('a[href="#murphy/20"]').click();
+  await p.locator('a[href="#murphy/20/words"]').waitFor();
+  await p.evaluate(()=>location.hash='murphy');
   await p.locator('a[href="#murphy/1"]').click();
   await p.locator('a[href="#murphy/1/practice"]').waitFor();
   assert.equal(await p.locator('#ebMurphy .mu-lesson').count(),4);
