@@ -1,13 +1,15 @@
 {
-  "versionCode": 25,
-  "versionName": "2.3.1",
+  "versionCode": 41,
+  "versionName": "41.0.0",
   "packageName": "uz.englishbek.app.words",
-  "size": 17915668,
-  "sha256": "99dc39961dfe245e8edb579607c3ee003e944e53e97e085d1a507b311f2fdbdc",
+  "size": 19770977,
+  "sha256": "794209198873bc97c2a3c2e87c7059947d8f6150443d25d185fd02cd17073e34",
   "parts": [
-    "updates/2.3.1/part-000.bin",
-    "updates/2.3.1/part-001.bin",
-    "updates/2.3.1/part-002.bin",
-    "updates/2.3.1/part-003.bin"
-  ]
+    "updates/41.0.0/part-000.bin",
+    "updates/41.0.0/part-001.bin",
+    "updates/41.0.0/part-002.bin",
+    "updates/41.0.0/part-003.bin",
+    "updates/41.0.0/part-004.bin"
+  ],
+  "displayName": "41"
 }
