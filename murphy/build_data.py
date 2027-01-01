@@ -1,6 +1,6 @@
 """Original Englishbek R. Murphy companion course. Rebuild data and optional offline audio.
 Run: python3 murphy/build_data.py [--audio] (audio requires ffmpeg with flite).
-The grammar sequence follows the first ten grammar points; all examples and exercises are original.
+The grammar sequence follows the first fifteen grammar points; all examples and exercises are original.
 """
 from pathlib import Path
 import json, random, re, subprocess, base64, sys
@@ -766,6 +766,8 @@ Have a safe ___!|trip|receipt|lesson
 """)}
 from next_units import extend, grammar_bank
 extend(V, NOTES, TITLES, DIALOGUES, DAILY_FINAL, words, rule, rows)
+from units_21_30 import extend as extend_21_30, grammar_bank as grammar_bank_21_30
+extend_21_30(V, NOTES, TITLES, DIALOGUES, DAILY_FINAL, words, rule, rows)
 
 def daily_bank(lesson):
     w=V[lesson];out=[]
@@ -788,7 +790,7 @@ def build():
             assert x['en'].lower() not in all_words, x
             all_words.add(x['en'].lower())
         rng=random.Random(9030+i)
-        b=(grammar_bank(i,item,rows) if i>=11 and i%2 else contrast2() if i==7 else tense_bank(i) if i%2 else daily_bank(i))
+        b=(grammar_bank_21_30(i,item,rows) if i>=21 and i%2 else grammar_bank(i,item,rows) if i>=11 and i%2 else contrast2() if i==7 else tense_bank(i) if i%2 else daily_bank(i))
         assert len(b)==45, (i,len(b))
         assert len({q['prompt'] for q in b})==45, i
         # The final contains 15 fresh form/context questions and 15 vocabulary questions.

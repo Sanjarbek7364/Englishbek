@@ -1,5 +1,5 @@
 /* Englishbek offline assets; never cache authentication or API responses. */
-const VERSION=14;
+const VERSION=15;
 const CORE='englishbek-v'+VERSION+'-core';
 const RUNTIME='englishbek-v'+VERSION+'-runtime';
 const COURSE_AUDIO='englishbek-course-audio-v1';
