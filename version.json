@@ -1,19 +1,20 @@
 {
-  "versionCode": 50,
-  "versionName": "50.0.0",
+  "versionCode": 51,
+  "versionName": "51.0.0",
   "packageName": "uz.englishbek.app.words",
-  "size": 38062841,
-  "sha256": "36926df87c83638389b2ef3c88e4b7b2dacc010116037465ca1ffa59583ef2ee",
+  "size": 42672283,
+  "sha256": "ccbeeb4402277784cbbd5201e13acda9ec9c811ffafe657d5230aaae665b7028",
   "parts": [
-    "updates/50.0.0/part-000.bin",
-    "updates/50.0.0/part-001.bin",
-    "updates/50.0.0/part-002.bin",
-    "updates/50.0.0/part-003.bin",
-    "updates/50.0.0/part-004.bin",
-    "updates/50.0.0/part-005.bin",
-    "updates/50.0.0/part-006.bin",
-    "updates/50.0.0/part-007.bin",
-    "updates/50.0.0/part-008.bin"
+    "updates/51.0.0/part-000.bin",
+    "updates/51.0.0/part-001.bin",
+    "updates/51.0.0/part-002.bin",
+    "updates/51.0.0/part-003.bin",
+    "updates/51.0.0/part-004.bin",
+    "updates/51.0.0/part-005.bin",
+    "updates/51.0.0/part-006.bin",
+    "updates/51.0.0/part-007.bin",
+    "updates/51.0.0/part-008.bin",
+    "updates/51.0.0/part-009.bin"
   ],
-  "displayName": "50"
+  "displayName": "51"
 }
