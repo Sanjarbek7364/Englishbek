@@ -1,16 +1,16 @@
 {
-  "versionCode": 44,
-  "versionName": "44.0.0",
+  "versionCode": 45,
+  "versionName": "45.0.0",
   "packageName": "uz.englishbek.app.words",
-  "size": 24153474,
-  "sha256": "5a2a97ba91dd3127c477ecf304d272f575a95334c86e7c88b390c8168da235de",
+  "size": 26365203,
+  "sha256": "4835085caeab03aae877d9e72e1f0c9ed10e526adab96dc63d41fb37ebc1e9be",
   "parts": [
-    "updates/44.0.0/part-000.bin",
-    "updates/44.0.0/part-001.bin",
-    "updates/44.0.0/part-002.bin",
-    "updates/44.0.0/part-003.bin",
-    "updates/44.0.0/part-004.bin",
-    "updates/44.0.0/part-005.bin"
+    "updates/45.0.0/part-000.bin",
+    "updates/45.0.0/part-001.bin",
+    "updates/45.0.0/part-002.bin",
+    "updates/45.0.0/part-003.bin",
+    "updates/45.0.0/part-004.bin",
+    "updates/45.0.0/part-005.bin"
   ],
-  "displayName": "44"
+  "displayName": "45"
 }
